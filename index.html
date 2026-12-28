@@ -21,8 +21,8 @@
 :root{
   --ground:#141413;--signal:#FFF12B;--bone:#F5F5F3;--mute:#888884;--hair:#2E2E2C;
   --max:1440px;--pad:40px;
-  --u:clamp(.9px,calc(.67143px + .0714286vw),1px);
-  --sh:clamp(0px,calc((820px - 100vw) * .144444),calc(var(--u) * 52));
+  --u:clamp(.72px,calc(.44px + .095vw),1px);
+  --sh:0px;
   --vy:max(0px,calc((100vh - var(--u) * 900) / 2));
   --inset:calc(var(--pad) + (100% - 56px)/6);
   --text:calc(50% - 98px);
@@ -110,11 +110,9 @@ figcaption{position:relative;z-index:2;margin-top:12px;color:var(--mute);font-si
   :root{--pad:20px;--inset:0px;--text:120px;--gap:96px}
   .menu{top:24px;width:76px;line-height:24px}
   .menu::before{
-    content:"";position:absolute;z-index:-1;inset:-24px -36px -96px -20px;pointer-events:none;background:rgb(20 20 19/.9);
-    --fx:linear-gradient(to left,transparent,rgb(0 0 0/.04) 8px,rgb(0 0 0/.16) 17px,rgb(0 0 0/.5) 30px,rgb(0 0 0/.84) 43px,rgb(0 0 0/.96) 52px,#000 60px);
-    --fy:linear-gradient(to top,transparent,rgb(0 0 0/.04) 12px,rgb(0 0 0/.16) 25px,rgb(0 0 0/.5) 46px,rgb(0 0 0/.84) 67px,rgb(0 0 0/.96) 80px,#000 92px);
-    -webkit-mask-image:var(--fx),var(--fy);-webkit-mask-composite:source-in;
-    mask-image:var(--fx),var(--fy);mask-composite:intersect}
+    content:"";position:absolute;z-index:-1;top:-28px;left:-24px;right:-115px;bottom:-340px;pointer-events:none;background:rgb(20 20 19/.86);
+    -webkit-mask-image:radial-gradient(ellipse 96% 94% at 0% 0%,#000 0%,#000 28%,rgb(0 0 0/.78) 44%,rgb(0 0 0/.42) 62%,rgb(0 0 0/.14) 79%,transparent 98%);
+    mask-image:radial-gradient(ellipse 96% 94% at 0% 0%,#000 0%,#000 28%,rgb(0 0 0/.78) 44%,rgb(0 0 0/.42) 62%,rgb(0 0 0/.14) 79%,transparent 98%)}
   .skip{left:120px}
   .type h2{font-size:28px;line-height:34px}
   .type+.art{margin-top:56px}
@@ -129,7 +127,7 @@ figcaption{position:relative;z-index:2;margin-top:12px;color:var(--mute);font-si
   .foot p{margin:0}
   .foot ul{grid-column:2;margin:0}
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-    .menu::before{background:rgb(26 26 25/.68);-webkit-backdrop-filter:blur(14px) brightness(.35);backdrop-filter:blur(14px) brightness(.35)}
+    .menu::before{background:rgb(20 20 19/.64);-webkit-backdrop-filter:blur(18px) brightness(.42);backdrop-filter:blur(18px) brightness(.42)}
   }
 }
 @media (max-width:820px) and (prefers-reduced-transparency:reduce){
