@@ -21,7 +21,7 @@
 :root{
   --ground:#141413;--signal:#FFF12B;--bone:#F5F5F3;--mute:#888884;--hair:#2E2E2C;
   --max:1440px;--pad:40px;
-  --u:clamp(.72px,calc(.44px + .095vw),1px);
+  --u:clamp(.64px,calc(.36px + .092vw),1px);
   --sh:0px;
   --vy:max(0px,calc((100vh - var(--u) * 900) / 2));
   --inset:calc(var(--pad) + (100% - 56px)/6);
@@ -174,7 +174,10 @@ figcaption{position:relative;z-index:2;margin-top:12px;color:var(--mute);font-si
   <section class="hero">
     <h1 class="vh">INT13 LABS</h1>
     <div class="stage"><div class="plate">
-      <img class="rock" src="./assets/monolith-rock-cutout.png" width="864" height="1152" alt="Floating basalt monolith">
+      <picture>
+        <source srcset="./assets/monolith-rock-cutout.webp" type="image/webp">
+        <img class="rock" src="./assets/monolith-rock-cutout.png" width="1728" height="2304" alt="Floating basalt monolith">
+      </picture>
       <svg class="signs" viewBox="0 0 1440 900" aria-hidden="true">
         <use href="#points"/><use href="#x" x="905.500" y="597.500"/>
         <image href="./assets/int13-wordmark.svg" x="622" y="508.665" width="300" height="31.335"/>
