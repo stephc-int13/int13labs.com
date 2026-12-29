@@ -87,6 +87,11 @@ main{overflow-x:clip}
 .type p{max-width:25em;font-size:18px;line-height:27px;letter-spacing:.005em;text-wrap:pretty}
 .type h2+p{margin-top:32px}
 .type p+p{margin-top:27px}
+/* Home: one sentence in a tall dark frame. Its top is a fixed distance, not centred, so it keeps its place
+   among the drawings of the imprint's opening at any window height. */
+.statement{min-height:85vh;min-height:85svh;padding-top:348px;padding-bottom:96px}
+.statement p{max-width:22em;font-size:32px;line-height:42px;letter-spacing:-.005em;text-wrap:balance}
+@media (max-width:1180px){.statement p{font-size:28px;line-height:38px}}
 .rows{margin-top:48px;border-bottom:1px solid var(--hair)}
 .rows li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 24px;padding:13px 0;border-top:1px solid var(--hair);font-size:17px;line-height:24px}
 .rows span{color:var(--mute);font:400 15px/24px "Archivo Narrow","Arial Narrow",Arial,sans-serif;letter-spacing:.01em}
@@ -125,6 +130,8 @@ main{overflow-x:clip}
   .type h2{font-size:28px;line-height:34px}
   .type p{font-size:17px;line-height:26px;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 4}
   .type p+p{margin-top:26px}
+  .statement{padding-top:132px;padding-bottom:320px}
+  .statement p{font-size:22px;line-height:30px;letter-spacing:0;text-wrap:pretty;-webkit-hyphens:manual;hyphens:manual}
   .foot{padding-bottom:28px}
   .foot div{grid-template-columns:100px 1fr}
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
@@ -145,27 +152,37 @@ main{overflow-x:clip}
 
 /* ---------- Imprint ----------
    Underprint below the hero. z-index -1 inside an isolated body: above the ground, beneath plates,
-   grain and type. Static, no script. --macro / --micro are the only two ink settings. */
+   grain and type. Static, no script. --macro / --micro are the only two ink settings.
+   Drawings, words and their places come from identity/mockups/bg-imprint-v2/build.py. */
 body{isolation:isolate}
-:root{--macro:.05;--micro:.055;--hero:max(100vh,calc(var(--u) * 900))}
+:root{--macro:.055;--micro:.06;--dawn:140px;--hero:max(100vh,calc(var(--u) * 900))}
 @supports (height:100svh){:root{--hero:max(100svh,calc(var(--u) * 900))}}
 .imprint{pointer-events:none;-webkit-user-select:none;user-select:none;color:var(--bone)}
 .f{position:absolute;display:block;top:calc(var(--y) * 1px);width:calc(var(--w) * 1px);height:calc(var(--h) * 1px);opacity:var(--macro)}
-.f.s{opacity:var(--micro)}
+.f.s,.f.w{opacity:var(--micro)}
+/* Words */
+.w{width:auto;height:auto;font:500 11px/16px "Archivo Narrow","Arial Narrow",Arial,sans-serif;letter-spacing:.16em;white-space:nowrap}
+.w b{display:block;font-size:28px;line-height:32px;font-weight:700;letter-spacing:.04em}
+.k{font:400 11px/15px ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:0}
+/* End of words */
 /* One layer from hero to page end, clipped to whatever height the page has. The two fades are
    ground-coloured gradients over the layer, cheaper than masking something this tall. */
 .imprint{position:absolute;z-index:-1;top:var(--hero);right:0;bottom:0;left:0;overflow:hidden;overflow:clip}
 .imprint::before,.imprint::after{content:"";position:absolute;z-index:1;right:0;left:0}
-.imprint::before{top:0;height:360px;background:linear-gradient(var(--ground),rgb(20 20 19/.72) 34%,rgb(20 20 19/0))}
-.imprint::after{bottom:0;height:300px;background:linear-gradient(rgb(20 20 19/0),var(--ground) 72%)}
-/* Two margins. Past 1440 each column drifts outward with the window (--e is the spare width per side). */
+.imprint::before{top:0;height:var(--dawn);background:linear-gradient(var(--ground),rgb(20 20 19/.72) 34%,rgb(20 20 19/0))}
+.imprint::after{bottom:0;height:180px;background:linear-gradient(rgb(20 20 19/0),var(--ground) 60%)}
+/* .l and .r are the margins, .c the column of the statement. Past 1440 the margins drift outward with the
+   window (--e is the spare width per side) and .c stays with the text. .m is drawn on small screens only. */
 .f{--e:max(0px,(100% - 1440px) / 2)}
 .l{left:calc(50% + (var(--x) - 720) * 1px - var(--e) * .5)}
 .r{left:calc(50% + (var(--x) - 720) * 1px + var(--e) * .3)}
+.c{left:calc(50% + (var(--x) - 720) * 1px)}
+.m{display:none}
 @media (max-width:820px){
-  :root{--macro:.04;--micro:.045}
+  :root{--macro:.05;--micro:.05;--dawn:60px}
   .l{left:auto;right:calc(var(--w) * -.42px)}
-  .r,.t{display:none}
+  .o,.r,.t,.w{display:none}
+  .m{display:block;right:calc(var(--x) * 1px)}
 }
 .ia,.ib,.ic,.ie{fill:none;stroke:currentColor;stroke-width:1.1;vector-effect:non-scaling-stroke}
 .ib{stroke-width:1;stroke-opacity:.5}
@@ -176,6 +193,8 @@ body{isolation:isolate}
 .id{fill:none;stroke:currentColor;stroke-linecap:round}
 .ik{fill:none;stroke:currentColor;shape-rendering:crispEdges}
 .ix{shape-rendering:crispEdges}
+.ip{fill:none;stroke:currentColor;shape-rendering:crispEdges}
+.ih{fill:none;stroke:currentColor;stroke-width:1;stroke-opacity:.28;shape-rendering:crispEdges}
 .it{fill:currentColor;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
 @media print,(forced-colors:active),(prefers-contrast:more){.imprint{display:none}}
 
@@ -193,10 +212,11 @@ body{isolation:isolate}
    The layer starts --quiet below the menu's first line and fades in over the next 360px, so the
    title stands on plain ground. --from opens each kind of page on a different pair of motifs. */
 :root{--top:calc(var(--vy) + 44px);--surface:#1A1A19;--soft:#A4A49F}
-body:not(.p-home){--hero:calc(var(--top) + 356px)}
+body:not(.p-home){--hero:calc(var(--top) + 356px);--dawn:360px}
 .f{top:calc((var(--y) - var(--from,0)) * 1px)}
-.p-note{--from:3400}
-.p-index{--from:1050}
+.p-project{--from:4320}   /* Black-Nichols */
+.p-note{--from:3900}      /* threshold matrix */
+.p-index{--from:5220}     /* Vitruvian man */
 
 /* ---------- Page and title ---------- */
 main:focus{outline:none}
@@ -221,7 +241,6 @@ main:focus{outline:none}
 /* ---------- Prose ---------- */
 .page .prose{margin-top:108px}
 .prose section+section,.prose p+section{margin-top:108px}
-.p-home .prose section+section{margin-top:var(--gap)}
 .type h3{max-width:25em;margin-top:54px;font-size:18px;line-height:27px;font-weight:700;letter-spacing:.005em}
 .type h2+h3{margin-top:32px}
 .type h3+p{margin-top:0}
