@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#D9D6CF">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141413">
+<title>Bonsai | int13 Labs</title>
+<link rel="icon" type="image/svg+xml" href="./assets/int13-favicon.svg">
+<style>
+/* ---------- Fonts: local files only, SIL OFL 1.1 ---------- */
+@font-face{font-family:"Archivo Narrow";font-style:normal;font-weight:400 700;font-display:swap;src:url("./assets/fonts/archivo-narrow-400-700-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Archivo Narrow";font-style:normal;font-weight:400 700;font-display:swap;src:url("./assets/fonts/archivo-narrow-400-700-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Archivo Narrow";font-style:italic;font-weight:400 700;font-display:swap;src:url("./assets/fonts/archivo-narrow-400-700-italic-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Archivo Narrow";font-style:italic;font-weight:400 700;font-display:swap;src:url("./assets/fonts/archivo-narrow-400-700-italic-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* ---------- Layout constants ----------
+   --max   centred container; hero, rail, content and footer all share it
+   --u     one hero unit. 1px from 460px up (1:1 with the locked 1440x900 plate),
+           easing to .72px at 390 and .65px at 320
+   --sh    camera shift. 0: the stone's outline runs from x=488 to 952, so its centre is the plate's (x=720),
+           and it stands 28px from both edges at 390, 8px at 320
+   --vy    vertical centring of the 900-unit plate in taller windows; the rail uses it too,
+           so menu and rock keep their locked relation
+   --top   the menu's first line. Every anchor of the home page lands level with it
+   --text  left edge of the reading column: on wide screens, the wordmark's own left edge */
+:root{
+  color-scheme:light dark;
+  --ground-rgb:20 20 19;--ground:rgb(var(--ground-rgb));--signal:#FFF12B;--mint:#5DFFB0;--bone:#F5F5F3;--mute:#888884;--rest:#949490;--hair:#2E2E2C;
+  --plate-ink:#C8C8C6;--plate-rest:#3A3A37;--name:#8A8A85;
+  --surface:#1A1A19;--soft:#A4A49F;
+  --max:1440px;--pad:40px;
+  /* One scale for the 900-unit stage, the stone and its instruments.
+     The silhouette spans 463 units. Leave a little room on narrow phones. */
+  --screen:100vh;
+  --u:min(.36px + .092vw,1px,100vw / 480,var(--screen) / 900);
+  --sh:0px;
+  --vy:max(0px,(var(--screen) - var(--u) * 900) / 2);
+  --text:calc(50% - 98px);
+  --gap:160px;
+  --top:calc(var(--vy) + 44px);
+}
+@supports (height:100svh){:root{--screen:100svh}}
+@supports (height:round(down,1.5px,1px)){:root{--vy:round(down,max(0px,(var(--screen) - var(--u)*900)/2),1px)}}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--ground);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{position:relative;background:var(--ground);color:var(--bone);font:400 14px/1.45 "Archivo Narrow","Arial Narrow",Arial,sans-serif;font-synthesis:none;-webkit-font-smoothing:antialiased}
+ul{list-style:none}
+svg,img{display:block}
+a{color:inherit}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:1px solid var(--signal);outline-offset:3px}
+#content:focus{outline:none}
+
+/* Layer order: images 0, grain 1, signs 2, type 2 (9 on mobile, above the veil), rail 10 */
+.grain{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.04;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.713' numOctaves='3' seed='29' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.8 0 0 0 -.55 1.8 0 0 0 -.55 1.8 0 0 0 -.55 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23g)'/%3E%3C/svg%3E") 0 0/512px 512px}
+
+/* ---------- Rail ----------
+   Bright labels, quiet names. Tone, weight, tracking and space separate them; no extra colour. */
+.rail{--left:max(var(--pad),calc(50% - var(--max) / 2 + var(--pad)))}
+.menu{position:fixed;top:var(--top);left:var(--left);z-index:10;--groups:22px;width:115px;font:400 13px/20px "Archivo Narrow","Arial Narrow",Arial,sans-serif;letter-spacing:.01em}
+.menu ul+*{margin-top:var(--groups)}
+.menu p{width:fit-content;margin-left:6px;margin-bottom:2px;padding:0 3px 0 5px;font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--bone)}
+/* Keep the label and its list still as the current project changes. */
+.menu p:has(+ ul a[aria-current]){color:var(--ground);background:linear-gradient(var(--bone) 0 0) center/100% 16px no-repeat}
+@media (forced-colors:active){
+  .menu p:has(+ ul a[aria-current]){forced-color-adjust:none;background:Highlight;color:HighlightText}
+}
+.menu :is(a,span){position:relative;display:block;padding-left:11px;color:var(--name);text-decoration:none;white-space:nowrap;transition:color .2s}
+.menu a:hover,.menu a:focus-visible{color:var(--bone)}
+.menu a:focus-visible{outline-offset:1px}
+.menu a[aria-current]{color:var(--bone);font-weight:700}
+.menu a[aria-current]::before{content:"";display:inline-block;width:4px;height:4px;margin-left:-11px;margin-right:7px;vertical-align:2px;border-radius:50%;background:var(--mint)}
+.skip{position:fixed;top:12px;left:var(--left);z-index:11;padding:4px 11px;background:var(--ground)}
+.skip:not(:focus){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- Hero (locked) ---------- */
+main{overflow-x:clip}
+.hero{padding-top:var(--vy);overflow-x:clip}
+.stage{position:relative;overflow:hidden;overflow:clip;width:100%;max-width:var(--max);height:calc(var(--u)*900);margin-inline:auto}
+.plate{position:absolute;top:0;left:calc(50% - var(--u) * 720 - var(--sh));width:calc(var(--u) * 1440);height:calc(var(--u) * 900)}
+.rock{position:absolute;width:calc(var(--u)*915.840);height:auto;left:calc(var(--u)*262.610);top:calc(var(--u)*-169.040)}
+.signs{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;color:#FFF12B}
+.vern{color:#5DFFB0}
+
+.ln{fill:none;stroke:currentColor;stroke-width:1.15}
+.ln *,.ln{vector-effect:non-scaling-stroke}
+.fr{stroke-opacity:.42;stroke-width:1}
+.so{fill:currentColor}
+.tk{fill:none;stroke:currentColor;shape-rendering:crispEdges}
+.dt{fill:none;stroke:currentColor;stroke-linecap:round}
+.hl{fill:none;stroke:currentColor;stroke-width:1;stroke-opacity:.42;vector-effect:non-scaling-stroke;shape-rendering:crispEdges}
+.pl{fill:currentColor;shape-rendering:crispEdges}
+
+/* ---------- Content ---------- */
+.sheet{width:100%;max-width:var(--max);margin-inline:auto;padding-top:var(--gap)}
+.type{position:relative;z-index:2;margin-left:var(--text);margin-right:var(--pad);overflow-wrap:break-word;font-family:"Archivo Narrow","Arial Narrow",Arial,sans-serif}
+.type h2{max-width:19em;font-family:"Archivo Narrow","Arial Narrow",Arial,sans-serif;font-size:36px;line-height:42px;font-weight:500;letter-spacing:-.005em;text-wrap:balance}
+.type p{max-width:25em;font-size:18px;line-height:27px;letter-spacing:.005em;text-wrap:pretty}
+.type h2+p{margin-top:32px}
+.type p+p{margin-top:27px}
+.rows{margin-top:48px;border-bottom:1px solid var(--hair)}
+.rows li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 24px;padding:13px 0;border-top:1px solid var(--hair);font-size:17px;line-height:24px}
+.rows span{color:var(--mute);font:400 15px/24px "Archivo Narrow","Arial Narrow",Arial,sans-serif;letter-spacing:.01em}
+
+/* ---------- Footer ---------- */
+.foot{position:relative;z-index:2;width:100%;max-width:var(--max);margin:var(--gap) auto 0;padding:0 var(--pad) 40px;overflow-x:clip}
+.foot div{display:grid;grid-template-columns:105px 1fr;align-items:start;padding-top:24px;border-top:1px solid var(--hair);line-height:24px;color:var(--mute)}
+.foot p{grid-column:2;margin:0;white-space:nowrap}
+/* Glyph grid: 7x3 cells of 9px on a 12px pitch, always drawn 1:1 */
+.glyphs{grid-row:1/3;margin-top:7px;flex:none;width:81px;height:33px;fill:none;stroke:currentColor;stroke-width:1}
+.glyphs .b{fill:currentColor;stroke:none}
+.glyphs .c{shape-rendering:crispEdges}
+.foot a{text-decoration:none;transition:color .2s}
+.foot a:hover,.foot a:focus-visible{color:var(--bone)}
+
+/* A halftone ellipse follows the menu position. On phones only the right half
+   is visible. The mobile rail alone travels, without filtering the page behind it. */
+.veil{position:fixed;z-index:0;pointer-events:none;left:calc(var(--left) - 165px);top:calc(var(--top) - 325px);
+  width:420px;height:1060px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='1060'%3E%3Cstyle%3E@media(prefers-color-scheme:light){rect.base{fill:%23E3E0D9}circle{fill:%23B4B0A6;fill-opacity:.35}}%3C/style%3E%3Cdefs%3E%3CradialGradient id='f' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='1' gradientTransform='translate(210 530) scale(210 530)'%3E%3Cstop offset='0.48' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='0.55' stop-color='%23fff' stop-opacity='0.94'/%3E%3Cstop offset='0.64' stop-color='%23fff' stop-opacity='0.76'/%3E%3Cstop offset='0.76' stop-color='%23fff' stop-opacity='0.46'/%3E%3Cstop offset='0.89' stop-color='%23fff' stop-opacity='0.16'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cpattern id='d' width='4' height='4' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='2' cy='2' r='1.05' fill='%23080807' fill-opacity='.7'/%3E%3C/pattern%3E%3Cmask id='m'%3E%3Crect width='420' height='1060' fill='url(%23f)'/%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url(%23m)'%3E%3Crect width='420' height='1060' class='base' fill='%230E0E0D' fill-opacity='.95'/%3E%3Crect width='420' height='1060' fill='url(%23d)'/%3E%3C/g%3E%3C/svg%3E") right bottom no-repeat}
+@media (min-width:821px) and (prefers-reduced-transparency:reduce){.veil{display:none}}
+@media (max-width:820px){
+  :root{--pad:20px;--text:120px;--gap:96px;--top:24px}
+  .veil{left:0;top:0;z-index:9;width:210px;height:760px}
+  .menu{--groups:16px;--name:var(--soft);left:9px;width:90px;line-height:24px}
+  .type,.instruments{z-index:9}
+  .foot{z-index:auto}
+  .foot p{position:relative;z-index:9}
+  /* The same grain as a small bitmap, its 4% already in the pixels. The filter above is recomputed for each
+     strip of page that scrolls in, which phones cannot afford. */
+  .grain{opacity:1;background:url("data:image/png;base64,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") 0 0/128px 128px}
+  .skip{left:120px}
+  .type h2{font-size:28px;line-height:34px}
+  .type p{font-size:17px;line-height:26px;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 4}
+  .type p+p{margin-top:26px}
+  .foot{padding-bottom:28px}
+  .foot div{grid-template-columns:100px 1fr}
+}
+/* Full menu with margins: 486px on mobile, 480px on desktop.
+   Tighten the gaps first. Below 404px share the remaining height across
+   the 16 rows, keeping the last links reachable even at high zoom. */
+@media (max-height:485px){
+  :root{--top:24px}
+  .menu{--groups:10px;line-height:20px}
+}
+@media (max-height:403px){
+  :root{--top:16px}
+  .menu{--groups:8px;font-size:12px;line-height:clamp(15px,(var(--screen) - 56px) / 16,20px);
+    max-height:calc(var(--screen) - var(--top));padding-bottom:3px;overflow-y:auto;scrollbar-width:none}
+  .menu p{margin-bottom:0;font-size:10px}
+  .menu a:focus-visible{outline-offset:-1px}
+}
+@media (max-height:319px){
+  :root{--top:10px}
+  .menu{--groups:6px;font-size:11px;line-height:15px}
+}
+/* Home: the rail waits outside the left edge, glides in once a third of the hero has scrolled by, and on the way
+   back takes a little longer to leave. It only slides: no fade cuts the exit short. The script in parts/spy.html sets
+   .is-in on the rail; without it, a noscript rule in parts/head.html shows the rail. A keyboard can always call it.
+   .cue marks the stretch of hero between leaving (one fifth) and entering (one third): inside it nothing
+   changes, so a thumb resting near the line cannot make the rail hesitate. */
+.cue{position:absolute;top:calc(var(--hero) / 5);left:0;width:1px;height:calc(var(--hero) * 2 / 15);pointer-events:none;visibility:hidden}
+@media (max-width:820px){
+  .p-home :is(.menu,.veil){transform:translateX(calc(-100% - 10px));will-change:transform;transition:transform .9s cubic-bezier(.45,.05,.25,1)}
+  .p-home .menu{pointer-events:none}
+  .p-home :is(.is-in,.rail:has(.menu a:focus-visible)) :is(.menu,.veil){transform:translateX(0);transition:transform .7s cubic-bezier(.22,1,.36,1)}
+  .p-home :is(.is-in,.rail:has(.menu a:focus-visible)) .menu{pointer-events:auto}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+/* Reduced motion: the rail does not travel, it fades. Out is still slower than in. */
+@media (max-width:820px) and (prefers-reduced-motion:reduce){
+  .p-home :is(.menu,.veil){transform:none;opacity:0;transition:opacity 1s linear!important}
+  .p-home :is(.is-in,.rail:has(.menu a:focus-visible)) :is(.menu,.veil){transform:none;opacity:1;transition:opacity .5s linear!important}
+}
+
+/* ---------- Imprint ----------
+   Underprint below the hero. z-index -1 inside an isolated body: above the ground, beneath plates,
+   grain and type. Static, no script. --macro / --micro are the only two ink settings: just noticeable.
+   Interior pages use --k to scale both drawings and distances between them.
+   Drawings, words and their places come from identity/mockups/bg-imprint-v2/build.py. */
+body{isolation:isolate}
+:root{--macro:.0272;--micro:.0288;--k:1.35;--dawn:140px;--hero:calc(var(--vy) + var(--u) * 900)}
+.imprint{pointer-events:none;-webkit-user-select:none;user-select:none;color:var(--bone)}
+.f{position:absolute;display:block;width:calc(var(--w) * var(--k) * 1px);height:calc(var(--h) * var(--k) * 1px);opacity:var(--macro)}
+.f.s,.f.w{opacity:var(--micro)}
+/* Words */
+.w{width:auto;height:auto;font:500 8px/12px "Archivo Narrow","Arial Narrow",Arial,sans-serif;letter-spacing:.16em;white-space:nowrap}
+.w b{display:block;font-size:17px;line-height:20px;font-weight:700;letter-spacing:.04em}
+.k{font:400 8px/11px ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:0}
+/* End of words */
+/* One layer from hero to page end, clipped to whatever height the page has. The two fades are
+   ground-coloured gradients over the layer, cheaper than masking something this tall. */
+.imprint{position:absolute;z-index:-1;top:var(--hero);right:0;bottom:0;left:0;overflow:hidden;overflow:clip}
+.imprint::before,.imprint::after{content:"";position:absolute;z-index:1;right:0;left:0}
+.imprint::before{top:0;height:var(--dawn);background:linear-gradient(var(--ground),rgb(var(--ground-rgb)/.72) 34%,rgb(var(--ground-rgb)/0))}
+.imprint::after{bottom:0;height:180px;background:linear-gradient(rgb(var(--ground-rgb)/0),var(--ground) 60%)}
+/* Interior pages have two margins of drawings. */
+.f{--o:1104;--e:max(0px,(100% - 1440px) / 2)}
+.l{left:calc(50% + (590 + (var(--x) - 590) * var(--k) - 720) * 1px - var(--e) * .5)}
+.w.l{left:max(190px,calc(50% + (590 + (var(--x) - 590) * var(--k) - 720) * 1px - var(--e) * .5))}   /* clear of the menu */
+@media (max-width:960px){.w.l{display:none}}   /* no room between menu and text */
+.r{left:calc(50% + (var(--o) + (var(--x) - var(--o)) * var(--k) - 720) * 1px + var(--e) * .3)}
+@media (max-width:820px){
+  :root{--macro:.0248;--micro:.0248;--dawn:60px}
+  .l{left:auto;right:calc(var(--w) * var(--k) * -.42px)}
+  .r,.t,.w{display:none}
+}
+.ia,.ib,.ic,.ie{fill:none;stroke:currentColor;stroke-width:1.1;vector-effect:non-scaling-stroke}
+.ib{stroke-width:1;stroke-opacity:.5}
+.ic{stroke-opacity:.8;stroke-dasharray:5 4}
+.ie{stroke-width:1.7}
+.if{fill:currentColor}
+.ig{fill:currentColor;fill-opacity:.16}
+.id{fill:none;stroke:currentColor;stroke-linecap:round}
+.ik{fill:none;stroke:currentColor;shape-rendering:crispEdges}
+.ix{shape-rendering:crispEdges}
+.ip{fill:none;stroke:currentColor;shape-rendering:crispEdges}
+.ih{fill:none;stroke:currentColor;stroke-width:1;stroke-opacity:.28;shape-rendering:crispEdges}
+.it{fill:currentColor;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:5.5px}
+/* Listings are all text: they shrink towards their caption. Origins are the drawings' heights. */
+:is(#i-z80,#i-m68k,#i-saturn,#i-isr)>.it{font-size:11px;transform:scale(.62)}
+#i-z80>.it{transform-origin:0 317px}
+#i-m68k>.it{transform-origin:0 332px}
+#i-saturn>.it{transform-origin:0 392px}
+#i-isr>.it{transform-origin:0 512px}
+@media print,(forced-colors:active),(prefers-contrast:more){.imprint{display:none}}
+
+/* ---------- Plates on individual project pages ----------
+   A plate is 97 by 73 cells of 8px, drawn 1:1 when the window is tall enough. The name is its caption.
+   --cap     from the menu's top to the plate's box: its first row of marks starts level with the menu's capitals
+   --spare   window height kept free of the plate: the menu, name and footer
+   --fx      the cross, as a fraction of the plate's width, for phones */
+:root{--cap:5px;--spare:170px;--fig:min(776px,max(480px,calc((100vh - var(--spare)) * 97 / 73)))}
+@supports (height:100svh){:root{--fig:min(776px,max(480px,calc((100svh - var(--spare)) * 97 / 73)))}}
+.figure{display:block;width:100%;max-width:var(--fig);height:auto}
+.ink{fill:none;stroke:var(--plate-ink)}
+.ink .rest{stroke:var(--plate-rest);stroke-width:1.5;stroke-linecap:round}
+.touch{fill:none;stroke:var(--signal);stroke-width:1;vector-effect:non-scaling-stroke}
+/* The optional sentence starts at the plate's half width, on the name's baseline */
+.caption{display:grid;grid-template-columns:calc(min(100%,var(--fig)) / 2) minmax(0,1fr);align-items:first baseline;margin-top:28px}
+.work .type h1{max-width:none;margin:0;font-size:36px;line-height:42px;font-weight:500;letter-spacing:-.005em;white-space:nowrap;-webkit-hyphens:none;hyphens:none}
+.work .caption p{margin-top:0}
+@media (max-width:1180px){.caption{display:block}.work .caption p{margin-top:8px}}
+/* The plate is an image, so it lies under the grain; its words stay above it */
+@media (min-width:821px){
+  .p-stealth .work .type{z-index:auto}
+  .caption{position:relative;z-index:2}
+}
+@media (max-width:820px){
+  :root{--cap:7px}
+  .caption{margin-top:24px}
+  .work .type h1{font-size:28px;line-height:34px}
+}
+@media (max-height:485px){:root{--cap:5px}}
+/* Phones: 6px cells, 5px on short ones. The plate runs off the right edge, as code and tables do,
+   and slides until its cross stands at 62% of the visible part. */
+@media (max-width:600px){
+  :root{--fig:582px;--see:calc(100vw - var(--text))}
+  .p-stealth .work .type{margin-right:0}
+  .window{overflow:hidden;overflow:clip}
+  .figure{--slide:clamp(var(--see) - var(--fig),var(--see) * .62 - var(--fig) * var(--fx),0px);width:var(--fig);max-width:none;margin-left:var(--slide)}
+  .caption{padding-right:var(--pad)}
+  @supports (width:round(1.5px,1px)){.figure{margin-left:round(var(--slide),1px)}}
+}
+@media (max-width:600px) and (max-height:703px){:root{--fig:485px}}
+
+/* The homepage field is clipped to the part below the first screen.
+   Percentages locate the centres. Scale the drawings independently of
+   those positions so the pattern can grow without losing its density. */
+.p-home .imprint{top:100vh;--scale:1.5}
+.drawing{position:absolute;left:calc(var(--x) * 1%);transform:translate(-50%,-50%);--size:calc(var(--scale) * var(--k) * 1px);
+  width:calc(var(--w) * var(--size));height:calc(var(--h) * var(--size))}
+.drawing svg{width:100%;height:100%;opacity:var(--macro)}
+.drawing .w{margin-top:10px}
+.drawing .s,.drawing .w{opacity:var(--micro)}
+.drawing.detail{--k:1.08}
+.drawing.study{--k:.85}
+.drawing.chart{--k:1}
+@media (max-width:2199px){.drawing.panorama{display:none}}
+@media (max-width:1799px){.drawing.outer{display:none}}
+@media (max-width:1100px){.drawing.wide{display:none}}
+@media (max-width:960px){.drawing.tablet{display:none}}
+@media (max-width:820px){.drawing.desk{display:none}}
+@media (max-width:404px){.drawing.chart{display:none}}
+@media (max-width:1180px){.drawing.detail{--k:1}}
+@media (max-width:820px){
+  .drawing{left:calc(80px + (100% - 80px) * var(--x) / 100)}
+  .drawing.detail{--size:calc(var(--scale) * 80px / var(--h))}
+  .drawing.study{left:clamp(210px,40%,310px);--size:calc(var(--scale) * min(372px,100vw - 16px) / var(--w))}
+  .drawing.chart{--size:calc(var(--scale) * 392px / var(--w))}
+}
+
+/* ---------- Home: one page ----------
+   The principles and the studio statement follow the rock. Category labels live in the rail. */
+/* Centre each desktop block at its existing measure. The old column spanned
+   half the container plus 58px. Keep the copy left-aligned within it. */
+@media (min-width:821px){
+  .p-home,.p-stealth{--column:min(50% + 58px,778px);--copy:540px}
+  .p-home .sect .type,.p-stealth .page .type{width:var(--column);margin-inline:auto}
+  .intro{max-width:var(--copy)}
+  .p-stealth .page .type{max-width:var(--fig)}
+}
+@media (min-width:821px) and (max-width:1180px){.p-home{--copy:486px}}
+.sect{width:100%;max-width:var(--max);margin-inline:auto}
+.chapter{border-top:1px solid var(--hair)}
+.type .label{max-width:none;padding-top:12px;font-size:11px;line-height:20px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.type .statement{max-width:27em;font-size:20px;line-height:28px;letter-spacing:-.005em;text-wrap:balance}
+/* Fit the whole 2:3 poster between the menu's top inset and its mirror at the bottom.
+   On phones the reading column already leaves room for the rail. */
+.p-home .work{padding-bottom:var(--section-gap)}
+.p-home .work .type h3{width:100%;max-width:min(540px,(var(--screen) - 2 * (var(--top) + var(--cap))) * 2 / 3);margin:0 auto;line-height:1}
+.poster,.poster img{display:block;width:100%}
+.poster{background:var(--ground);text-decoration:none}
+.poster img{height:auto}
+.poster:focus-visible{outline-width:2px;outline-offset:5px}
+.p-home .work .type h3+p{margin:16px auto 0;text-align:center}
+.work,.group{scroll-margin-top:calc(var(--top) + var(--cap))}
+.faq{scroll-margin-top:max(0px,var(--top) - 13px)}
+/* The rock ends 48 units above the stage edge. Keep the first hairline
+   at least 88px below the tip and just off the first desktop screen. */
+.p-home{--hair:#555550;--section-gap:136px}
+#philosophy{position:relative;margin-top:max(88px - var(--u) * 48,var(--screen) - var(--hero) + 12px);margin-bottom:var(--section-gap);scroll-margin-top:var(--top)}
+.intro{scroll-margin-top:var(--top);padding-block:32px;border-block:1px solid var(--hair)}
+.intro .statement{margin-top:32px}
+.tenets li{font-size:18px;line-height:24px;letter-spacing:.005em;text-wrap:pretty}
+.tenets li+li{margin-top:6px}
+/* The last section ends with its content, including when it has just the contact row. */
+.p-home .foot{margin-top:32px}
+/* On short screens the last links share the footer's height.
+   Keep the rule and both columns inside the FAQ measure. */
+@media (max-height:599px){
+  :is(.p-home,.p-stealth) .foot{padding-inline:0}
+  :is(.p-home,.p-stealth) .foot div{width:var(--column,auto);margin-inline:auto;grid-template-columns:minmax(0,1fr) auto;column-gap:16px}
+  :is(.p-home,.p-stealth) .foot p{grid-column:1;white-space:normal}
+  :is(.p-home,.p-stealth) .glyphs{grid-column:2}
+}
+@media (max-height:599px) and (max-width:820px){
+  :is(.p-home,.p-stealth) .foot div{margin-inline:var(--text) var(--pad)}
+}
+@media (max-height:599px) and (max-width:420px){
+  :is(.p-home,.p-stealth) .foot div{display:block}
+  :is(.p-home,.p-stealth) .glyphs{margin:0 0 10px}
+}
+.faq .chapter{--half:calc(min(100%,var(--fig)) / 2)}
+.qa{margin-top:16px}
+.statement a,.qa a,.back{text-decoration:underline 1px var(--mint);text-underline-offset:.2em}
+.qa div{display:grid;grid-template-columns:var(--half) minmax(0,1fr);padding:14px 0 0;border-top:1px solid var(--hair);font-size:18px;line-height:27px;letter-spacing:.005em}
+.qa dt{padding-right:32px;font-weight:500;text-wrap:balance}
+.qa dd{max-width:25em;text-wrap:pretty}
+@media (max-width:1180px){
+  .type .statement{font-size:18px;line-height:26px}
+}
+@media (max-width:820px){
+  .type .label{line-height:24px}
+  .type .statement{font-size:16px;line-height:24px;letter-spacing:0;text-wrap:pretty;-webkit-hyphens:manual;hyphens:manual}
+  .p-home{--section-gap:96px}
+  #philosophy{margin-top:calc(68px - var(--u) * 48)}
+  .intro{padding-block:24px}
+  .intro .statement{margin-top:24px}
+  .tenets li{font-size:16px;line-height:22px}
+  #i-vitruvian g path{stroke:currentColor;stroke-width:26;stroke-linejoin:round}
+  .p-home .foot{margin-top:24px}
+  .qa div{display:block;font-size:17px;line-height:26px}
+  .qa dd{margin-top:4px}
+}
+
+/* ==================================================================
+   Everything below is for pages without the hero.
+   ==================================================================
+
+   Sizes      18/27 text, 36/42 h2 (locked), 72/76 h1: each step doubles.
+              24/32 lede and quotation. 13/20 menu lines. 14 to 17 notes, labels and rows.
+   Widths     two only: the 25em text measure, and the full column (778px at 1440) for
+              code, tables, specifications and the index. 80 characters of code fit it. */
+
+/* ---------- Imprint without the hero ----------
+   The layer starts --quiet below the menu's first line and fades in over the next 360px, so the
+   title stands on plain ground. --from opens each kind of page on a different pair of motifs. */
+body:not(.p-home){--hero:calc(var(--top) + 356px);--dawn:360px}
+.f{top:calc((var(--y) - var(--from,0)) * var(--k) * 1px)}
+.p-project{--from:4320}   /* Black-Nichols */
+.p-note{--from:3900}      /* threshold matrix */
+.p-index{--from:5220}     /* Vitruvian man */
+
+/* ---------- Page and title ---------- */
+main:focus{outline:none}
+.page{width:100%;max-width:var(--max);margin-inline:auto;padding-top:var(--top)}
+.type .mark{display:flex;justify-content:space-between;max-width:none;font-size:13px;line-height:20px;font-weight:500;letter-spacing:.01em;color:var(--rest)}
+.mark a{text-decoration:none;transition:color .2s}
+.mark a:hover,.mark a:focus-visible{color:var(--bone)}
+.type h1{max-width:10.5em;margin:88px 0 0 -.035em;font-size:72px;line-height:76px;font-weight:500;letter-spacing:-.015em;text-wrap:balance}
+.type .lede{max-width:22em;margin-top:28px;font-size:24px;line-height:32px;letter-spacing:0;text-wrap:balance}
+
+/* ---------- Specification (project) and date line (note) ---------- */
+.spec{margin-top:56px;border-bottom:1px solid var(--hair);font-size:17px;line-height:24px}
+.spec div{display:grid;grid-template-columns:160px minmax(0,1fr);gap:0 24px;align-items:baseline;padding:8px 0;border-top:1px solid var(--hair)}
+.spec dt{color:var(--mute);font-size:15px;letter-spacing:.01em}
+.line{display:flex;flex-wrap:wrap;gap:0 40px;margin-top:56px;padding:8px 0;border:solid var(--hair);border-width:1px 0;font-size:15px;line-height:24px;letter-spacing:.01em;color:var(--soft);font-variant-numeric:tabular-nums}
+
+/* ---------- Links in text ---------- */
+.prose a,.spec a,.line a,.index a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:#6E6E69;transition:text-decoration-color .2s}
+.prose a:hover,.spec a:hover,.line a:hover,.index a:hover,.prose a:focus-visible,.index a:focus-visible{text-decoration-color:currentColor}
+.line a{color:var(--bone)}
+
+/* ---------- Prose ---------- */
+.page .prose{margin-top:108px}
+.prose section+section,.prose p+section{margin-top:108px}
+.type h3{max-width:25em;margin-top:54px;font-size:18px;line-height:27px;font-weight:700;letter-spacing:.005em}
+.type h2+h3{margin-top:32px}
+.type h3+p{margin-top:0}
+.prose ul,.prose ol{max-width:25em;margin:27px 0;font-size:18px;line-height:27px;letter-spacing:.005em}
+.prose ol{list-style:none;counter-reset:n}
+.prose li{position:relative;padding-left:27px}
+.prose li::before{content:"–";position:absolute;left:0;color:var(--mute)}
+.prose ol>li{counter-increment:n}
+.prose ol>li::before{content:counter(n);font-variant-numeric:tabular-nums}
+.prose blockquote{margin:40px 0 40px 27px}
+.prose blockquote p{max-width:17.6em;font-size:24px;line-height:32px;font-style:italic;letter-spacing:0;text-wrap:balance}
+.prose figure{margin:40px 0}
+.prose img{max-width:100%;height:auto}
+.prose figcaption{max-width:32em;margin-top:12px;font-size:14px;line-height:20px;color:var(--soft)}
+.prose :is(pre,.frame,blockquote,ul,ol,figure)+p{margin-top:0}
+
+/* ---------- Code: one colour, told apart by weight and tone ---------- */
+code{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:.86em;letter-spacing:0;font-variant-ligatures:none}
+:is(p,li,dd,td,.side)>code{padding:1px 4px;line-height:0;background:#1F1F1D;-webkit-hyphens:none;hyphens:none;overflow-wrap:anywhere}
+pre{clear:right;margin:40px 0;padding:18px 20px 19px;overflow-x:auto;border:1px solid #2A2A28;background:var(--surface);color:#D2D2CD;font-size:14px;line-height:21px;tab-size:4;-webkit-hyphens:none;hyphens:none;scrollbar-width:thin;scrollbar-color:#444441 transparent}
+pre code{display:block;width:max-content;font-size:inherit}
+.tok-keyword,.tok-type,.tok-directive{color:var(--bone);font-weight:600}
+.tok-string,.tok-number{color:var(--bone)}
+.tok-operator{color:#B4B4AE}
+.tok-comment{color:#94948F;font-style:italic}
+
+/* ---------- Tables ---------- */
+.frame{clear:right;margin:40px 0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#444441 transparent}
+.frame table{min-width:min(100%,450px);border-collapse:collapse;border-bottom:1px solid var(--hair);font-size:15px;line-height:24px;font-variant-numeric:tabular-nums}
+.frame :is(th,td){padding:6px 24px 6px 0;border-top:1px solid var(--hair);vertical-align:baseline}
+.frame :is(th,td):last-child{padding-right:0}
+.frame :is(th,td):not([align]){text-align:left}
+.frame th{font-weight:400;color:var(--mute)}
+
+/* ---------- Notes ----------
+   Wide: in the right margin, level with their number. Narrower: the number opens the note under
+   its line. A checkbox does the work, so there is no script and the keyboard reaches it. */
+.note label{margin-left:1px;font-size:.72em;line-height:0;font-weight:500;vertical-align:.45em;font-variant-numeric:tabular-nums}
+.side{font-size:14px;line-height:20px;letter-spacing:.01em;color:var(--soft);text-wrap:pretty;-webkit-hyphens:manual;hyphens:manual}
+.side b{margin-right:4px;font-weight:500;color:var(--bone)}
+@media (min-width:1264px){
+  .note{--side:min(264px,calc(50vw - 440px))}
+  .note input{display:none}
+  .side{float:right;clear:right;width:var(--side);margin:4px calc(-40px - var(--side)) 20px 0}
+}
+@media (max-width:1263.98px){
+  .note input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  .note label{padding:12px 9px;margin:0 -8px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#6E6E69}
+  .note input:focus-visible+label{outline:1px solid var(--signal);outline-offset:-4px}
+  .side{display:none}
+  .note input:checked~.side{display:block;margin:8px 0 12px;padding:8px 0;border:solid var(--hair);border-width:1px 0}
+}
+
+/* ---------- Previous and next ---------- */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin-top:var(--gap);padding-top:16px;border-top:1px solid var(--hair)}
+.pair a{font-size:36px;line-height:42px;font-weight:500;letter-spacing:-.005em;text-decoration:none;text-wrap:balance}
+.pair span{display:block;margin-bottom:6px;font-size:13px;line-height:20px;letter-spacing:.01em;color:var(--rest);transition:color .2s}
+.pair a:is(:hover,:focus-visible) span{color:var(--bone)}
+.pair:has(a:only-child){grid-template-columns:1fr}
+
+/* ---------- Index ----------
+   Titles keep the text edge. Years hang to its left, and only a year's first line reaches out to them. */
+.index{margin-top:72px}
+.index section{position:relative}
+.index section+section{margin-top:54px}
+.index section::before{content:"";position:absolute;top:0;left:-96px;width:96px;height:1px;background:var(--hair)}
+.type.index h2{position:absolute;top:12px;left:-96px;font-size:18px;line-height:27px;letter-spacing:.005em;font-variant-numeric:tabular-nums}
+.index li{display:grid;grid-template-columns:minmax(0,1fr) 224px 32px;gap:0 24px;align-items:baseline;padding:11px 0;border-top:1px solid var(--hair);font-size:18px;line-height:27px;letter-spacing:.005em}
+.index li>:first-child{justify-self:start}
+.index li a{text-decoration-color:transparent}
+.index li a:is(:hover,:focus-visible){text-decoration-color:currentColor}
+.index .kind{color:var(--mute);font-size:15px;letter-spacing:.01em}
+.index .pdf{justify-self:end;font-size:13px;font-weight:500;letter-spacing:.01em;color:var(--rest)}
+.index .pdf:hover{color:var(--bone)}
+
+/* ---------- 820 and below ----------
+   The rail and veil are the locked ones. */
+@media (max-width:820px){
+  .type .mark{line-height:24px}
+  .type h1{margin-top:56px;font-size:40px;line-height:44px;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:12 5 5}
+  .type .lede{margin-top:20px;font-size:20px;line-height:28px;-webkit-hyphens:manual;hyphens:manual}
+  .spec,.line{margin-top:40px}
+  .spec div{grid-template-columns:84px minmax(0,1fr);gap:0 12px}
+  .spec{font-size:16px}
+  .page .prose,.prose section+section,.prose p+section{margin-top:72px}
+  .type h3,.prose ul,.prose ol{font-size:17px;line-height:26px}
+  .prose li{padding-left:20px}
+  .prose blockquote{margin-left:0}
+  .prose blockquote p{font-size:20px;line-height:28px}
+  /* Code and tables run off the right edge of the screen and scroll sideways */
+  pre,.frame{margin-right:calc(var(--pad) * -1)}
+  pre{padding:14px 16px 15px;border-right:0;font-size:12.5px;line-height:19px}
+  .frame :is(th,td){padding-right:16px}
+  .pair{grid-template-columns:1fr;gap:24px}
+  .pair a{font-size:28px;line-height:34px}
+  .index{margin-top:56px}
+  .index section::before{content:none}
+  .type.index h2{position:static;padding-bottom:8px;font-size:17px;line-height:26px}
+  .index li{grid-template-columns:minmax(0,1fr) auto;gap:0 16px;font-size:17px;line-height:24px}
+  .index .kind{grid-row:2;grid-column:1/-1;line-height:22px}
+  .index .pdf{grid-row:1;grid-column:2}
+}
+
+/* ---------- Stealth pages ----------
+   One sheet: plate, name and footer share the first screen, so there is nothing to scroll to. */
+.p-stealth{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
+.p-stealth main{flex:1 0 auto;width:100%}
+.p-stealth .foot{flex:none;margin-top:0}
+.p-stealth .page{padding-top:calc(var(--top) + var(--cap))}
+.p-stealth .back{position:relative;z-index:2;display:inline-block;margin-bottom:20px;font-size:16px;line-height:22px}
+.p-stealth .caption{padding-bottom:28px}
+@media (min-width:601px){
+  .p-stealth{--fig:min(776px,max(480px,calc((100vh - 302px) * 97 / 73)))}
+  @supports (height:100svh){.p-stealth{--fig:min(776px,max(480px,calc((100svh - 302px) * 97 / 73)))}}
+}
+
+/* Warm paper. The pigments printed directly on the stone keep their original colours. */
+@media (prefers-color-scheme:light){
+  :root{
+    --ground-rgb:217 214 207;--bone:#1B1A18;--hair:#BDB9AF;--surface:#E3E0D9;
+    --soft:#5A5751;--name:var(--soft);--mute:var(--soft);--rest:var(--soft);
+    --signal:#7A6200;--mint:#00704A;--plate-ink:#2C2A27;--plate-rest:#B4B0A6;
+    --macro:.044;--micro:.046;
+  }
+  .p-home{--hair:#98958C}
+  :focus-visible,.note input:focus-visible+label{outline-color:var(--bone)}
+  :is(p,li,dd,td,.side)>code{background:var(--surface)}
+  pre{border-color:var(--hair);color:var(--bone)}
+  pre,.frame{scrollbar-color:var(--rest) transparent}
+  .tok-operator,.tok-comment{color:var(--soft)}
+}
+@media (prefers-color-scheme:light) and (max-width:820px){
+  :root{--macro:.038;--micro:.038}
+  .instruments{z-index:2}
+  /* End the fade just past the menu, clear of the wordmark on the stone. */
+  .veil{width:132px;background-position:left top;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='760'%3E%3Cdefs%3E%3CradialGradient id='f' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='1' gradientTransform='translate(0 230) scale(132 530)'%3E%3Cstop offset='.76' stop-color='%23fff' stop-opacity='1'/%3E%3Cstop offset='.84' stop-color='%23fff' stop-opacity='.8'/%3E%3Cstop offset='.92' stop-color='%23fff' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cpattern id='d' width='4' height='4' patternUnits='userSpaceOnUse'%3E%3Ccircle cx='2' cy='2' r='1.05' fill='%23B4B0A6' fill-opacity='.35'/%3E%3C/pattern%3E%3Cmask id='m'%3E%3Crect width='132' height='760' fill='url(%23f)'/%3E%3C/mask%3E%3C/defs%3E%3Cg mask='url(%23m)'%3E%3Crect width='132' height='760' fill='%23E3E0D9' fill-opacity='.95'/%3E%3Crect width='132' height='760' fill='url(%23d)'/%3E%3C/g%3E%3C/svg%3E")}
+}
+@media (max-width:820px) and (prefers-reduced-transparency:reduce){
+  .veil{width:114px;height:100vh;background:var(--ground)}
+}
+</style>
+</head>
+<body class="p-stealth">
+<header class="rail">
+  <a class="skip" href="#content">Skip to content</a>
+  <div class="veil" aria-hidden="true"></div>
+  <nav class="menu" aria-label="Primary">
+    <p id="m-software">SOFTWARE</p>
+    <ul aria-labelledby="m-software">
+      <li><a href="index.html#crayfish">Crayfish</a></li>
+      <li><a href="index.html#minigun">Minigun</a></li>
+      <li><a href="index.html#booterm">Booterm</a></li>
+      <li><a href="index.html#carnet">Carnet</a></li>
+      <li><a href="index.html#bonsai" aria-current="page">Bonsai</a></li>
+    </ul>
+    <p id="m-hardware">HARDWARE</p>
+    <ul aria-labelledby="m-hardware">
+      <li><a href="index.html#maestro">Maestro</a></li>
+      <li><a href="index.html#nibble">Nibble</a></li>
+    </ul>
+    <p id="m-games">GAMES</p>
+    <ul aria-labelledby="m-games">
+      <li><a href="index.html#shogun-redux">Shogun:Redux</a></li>
+      <li><a href="index.html#hothotdog">HOTHOTDOG</a></li>
+      <li><a href="index.html#estran">Estran</a></li>
+    </ul>
+    <ul>
+      <li><a href="index.html#faq">FAQ</a></li>
+      <li><a href="mailto:info@int13labs.com">Contact</a></li>
+      <li><a href="#">RSS</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="content" tabindex="-1">
+  <div class="page work"><div class="type">
+    <a class="back" href="index.html#bonsai">← All projects</a>
+    <div class="window" style="--fx:0.851"><svg class="figure" viewBox="0 0 776 584" width="776" height="584" aria-hidden="true" focusable="false"><g class="ink"><path class="rest" stroke-dasharray=".01 7.99" d="M92 4h16.02M148 4h16.02M372 4h8.02M516 4h8.02M748 4h16.02M92 12h16.02M156 12h16.02M364 12h8.02M516 12h8.02M748 12h16.02M92 20h16.02M164 20h16.02M356 20h8.02M516 20h8.02M748 20h16.02M92 28h16.02M172 28h16.02M348 28h8.02M516 28h8.02M748 28h16.02M92 36h8.02M180 36h16.02M340 36h8.02M516 36h8.02M748 36h16.02M84 44h8.02M188 44h16.02M332 44h8.02M516 44h8.02M748 44h16.02M76 52h8.02M196 52h16.02M324 52h8.02M516 52h8.02M748 52h16.02M68 60h8.02M204 60h16.02M316 60h8.02M516 60h8.02M748 60h16.02M60 68h8.02M212 68h16.02M308 68h8.02M516 68h8.02M748 68h16.02M52 76h8.02M220 76h16.02M300 76h8.02M516 76h8.02M748 76h16.02M44 84h8.02M228 84h16.02M292 84h8.02M516 84h8.02M748 84h16.02M36 92h8.02M228 92h64.02M516 92h8.02M748 92h16.02M28 100h8.02M228 100h56.02M516 100h8.02M748 100h16.02M4 108h32.02M220 108h16.02M276 108h8.02M516 108h8.02M748 108h16.02M4 116h40.02M212 116h16.02M276 116h8.02M516 116h8.02M748 116h16.02M36 124h16.02M204 124h16.02M284 124h8.02M508 124h16.02M748 124h16.02M44 132h16.02M196 132h16.02M292 132h8.02M500 132h16.02M748 132h16.02M52 140h16.02M188 140h16.02M300 140h8.02M492 140h16.02M748 140h16.02M60 148h16.02M180 148h16.02M308 148h8.02M484 148h16.02M748 148h16.02M68 156h16.02M172 156h16.02M316 156h16.02M484 156h8.02M748 156h8.02M76 164h16.02M164 164h16.02M324 164h16.02M484 164h8.02M740 164h8.02M84 172h16.02M156 172h16.02M324 172h24.02M484 172h8.02M732 172h8.02M92 180h16.02M148 180h16.02M324 180h8.02M348 180h8.02M484 180h8.02M724 180h8.02M84 188h24.02M140 188h16.02M324 188h8.02M356 188h8.02M484 188h8.02M716 188h8.02M76 196h8.02M108 196h40.02M324 196h8.02M364 196h8.02M484 196h8.02M708 196h8.02M68 204h8.02M116 204h24.02M316 204h16.02M372 204h8.02M484 204h8.02M700 204h8.02M60 212h8.02M124 212h16.02M308 212h16.02M380 212h8.02M484 212h8.02M692 212h8.02M52 220h8.02M132 220h16.02M300 220h16.02M388 220h8.02M484 220h8.02M684 220h8.02M44 228h8.02M140 228h16.02M292 228h16.02M396 228h96.02M676 228h8.02M4 236h40.02M148 236h16.02M284 236h16.02M404 236h128.02M668 236h8.02M4 244h32.02M156 244h16.02M276 244h16.02M500 244h40.02M660 244h8.02M28 252h8.02M156 252h24.02M268 252h16.02M500 252h48.02M652 252h16.02M28 260h8.02M156 260h32.02M260 260h16.02M500 260h8.02M548 260h8.02M652 260h16.02M28 268h8.02M156 268h40.02M252 268h16.02M500 268h8.02M556 268h8.02M652 268h16.02M28 276h8.02M156 276h48.02M244 276h16.02M500 276h8.02M564 276h8.02M652 276h16.02M28 284h8.02M156 284h56.02M244 284h8.02M492 284h8.02M572 284h8.02M652 284h16.02M28 292h16.02M148 292h64.02M244 292h8.02M484 292h8.02M580 292h8.02M652 292h16.02M36 300h8.02M140 300h16.02M212 300h8.02M244 300h8.02M476 300h8.02M588 300h8.02M652 300h16.02M36 308h8.02M132 308h16.02M220 308h8.02M244 308h8.02M468 308h8.02M596 308h48.02M12 316h32.02M124 316h16.02M228 316h24.02M460 316h8.02M604 316h40.02M4 324h48.02M116 324h16.02M236 324h32.02M356 324h104.02M676 324h64.02M4 332h.02M52 332h32.02M108 332h16.02M252 332h24.02M348 332h112.02M668 332h80.02M52 340h64.02M252 340h8.02M276 340h184.02M668 340h16.02M748 340h8.02M52 348h8.02M92 348h16.02M252 348h8.02M284 348h56.02M444 348h16.02M668 348h16.02M756 348h8.02M52 356h8.02M100 356h8.02M252 356h8.02M284 356h48.02M444 356h16.02M668 356h16.02M764 356h8.02M52 364h8.02M100 364h16.02M244 364h16.02M284 364h8.02M444 364h16.02M668 364h16.02M772 364h.02M52 372h8.02M108 372h16.02M236 372h16.02M284 372h8.02M444 372h16.02M668 372h16.02M44 380h8.02M116 380h16.02M228 380h16.02M284 380h8.02M444 380h16.02M668 380h16.02M36 388h8.02M124 388h16.02M220 388h16.02M284 388h8.02M444 388h16.02M668 388h16.02M28 396h8.02M124 396h16.02M188 396h40.02M284 396h8.02M444 396h16.02M668 396h16.02M4 404h56.02M116 404h24.02M180 404h40.02M292 404h8.02M428 404h24.02M668 404h16.02M4 412h64.02M108 412h8.02M140 412h8.02M172 412h8.02M212 412h8.02M300 412h8.02M420 412h24.02M668 412h8.02M12 420h24.02M68 420h40.02M148 420h24.02M212 420h8.02M308 420h8.02M412 420h8.02M444 420h8.02M660 420h8.02M4 428h24.02M76 428h24.02M156 428h16.02M212 428h8.02M316 428h8.02M404 428h8.02M452 428h8.02M652 428h8.02M4 436h16.02M92 436h8.02M156 436h16.02M212 436h8.02M324 436h8.02M396 436h8.02M460 436h8.02M644 436h8.02M4 444h16.02M92 444h8.02M156 444h16.02M212 444h8.02M332 444h8.02M388 444h8.02M468 444h8.02M636 444h8.02M20 452h8.02M84 452h8.02M156 452h16.02M220 452h24.02M308 452h32.02M380 452h8.02M476 452h8.02M628 452h8.02M28 460h24.02M84 460h8.02M148 460h16.02M220 460h32.02M300 460h40.02M372 460h8.02M484 460h24.02M620 460h8.02M28 468h32.02M84 468h24.02M140 468h16.02M220 468h16.02M252 468h8.02M292 468h8.02M340 468h8.02M364 468h8.02M492 468h24.02M612 468h8.02M20 476h8.02M52 476h96.02M220 476h8.02M260 476h32.02M348 476h16.02M492 476h8.02M516 476h8.02M604 476h8.02M4 484h24.02M60 484h24.02M116 484h56.02M212 484h8.02M268 484h16.02M348 484h8.02M492 484h8.02M524 484h8.02M596 484h8.02M4 492h24.02M76 492h8.02M148 492h32.02M204 492h8.02M276 492h8.02M348 492h16.02M492 492h8.02M532 492h72.02M12 500h16.02M76 500h8.02M148 500h8.02M172 500h32.02M276 500h8.02M356 500h16.02M484 500h8.02M540 500h128.02M12 508h24.02M76 508h8.02M140 508h8.02M180 508h32.02M268 508h8.02M364 508h16.02M476 508h8.02M604 508h72.02M12 516h32.02M76 516h24.02M132 516h8.02M188 516h32.02M260 516h16.02M372 516h24.02M468 516h8.02M604 516h16.02M668 516h16.02M4 524h8.02M36 524h96.02M196 524h32.02M260 524h16.02M372 524h32.02M460 524h8.02M604 524h16.02M676 524h16.02M4 532h.02M44 532h40.02M108 532h24.02M188 532h8.02M220 532h16.02M252 532h24.02M364 532h8.02M404 532h8.02M452 532h8.02M604 532h16.02M684 532h16.02M4 540h8.02M36 540h48.02M116 540h32.02M180 540h8.02M228 540h48.02M356 540h8.02M412 540h8.02M444 540h8.02M604 540h16.02M692 540h16.02M4 548h32.02M68 548h16.02M140 548h16.02M172 548h8.02M236 548h48.02M348 548h8.02M420 548h24.02M604 548h16.02M700 548h16.02M4 556h24.02M60 556h32.02M132 556h40.02M236 556h56.02M340 556h8.02M428 556h24.02M604 556h8.02M708 556h16.02M4 564h.02M28 564h8.02M52 564h8.02M84 564h48.02M164 564h16.02M228 564h16.02M284 564h16.02M332 564h8.02M444 564h16.02M596 564h8.02M716 564h16.02M36 572h24.02M92 572h32.02M180 572h8.02M220 572h16.02M292 572h40.02M452 572h16.02M588 572h8.02M724 572h48.02M36 580h24.02M92 580h32.02M188 580h8.02M212 580h16.02M300 580h24.02M460 580h16.02M580 580h8.02M732 580h40.02"/><path stroke-width="2" stroke-dasharray="2 6" d="M171 4h58M531 4h210M179 12h42M531 12h210M187 20h26M531 20h202M195 28h10M531 28h194M531 36h186M531 44h178M531 52h170M531 60h162M531 68h154M531 76h146M531 84h138M531 92h130M531 100h122M243 108h26M531 108h114M235 116h34M531 116h106M227 124h50M531 124h98M219 132h66M523 132h98M211 140h82M515 140h98M203 148h98M507 148h98M195 156h114M499 156h98M187 164h130M499 164h90M179 172h138M499 172h82M171 180h146M499 180h74M163 188h154M499 188h66M155 196h162M499 196h58M147 204h162M499 204h50M147 212h154M499 212h42M155 220h138M499 220h34M163 228h122M499 228h26M171 236h106M179 244h90M187 252h74M195 260h58M203 268h42M211 276h26M219 284h18M219 292h18M163 300h42M227 300h10M155 308h50M235 308h2M147 316h50M139 324h50M131 332h50M123 340h50M267 340h2M691 340h50M115 348h50M267 348h10M347 348h58M691 348h58M115 356h42M267 356h10M339 356h58M691 356h66M123 364h26M267 364h10M299 364h90M691 364h74M131 372h10M259 372h18M299 372h82M691 372h82M251 380h26M299 380h74M691 380h82M243 388h34M299 388h66M691 388h82M235 396h42M299 396h58M691 396h82M227 404h58M307 404h42M691 404h82M187 412h18M227 412h66M315 412h26M683 412h90M3 420h2M179 420h26M227 420h74M323 420h10M675 420h98M179 428h26M227 428h82M667 428h106M179 436h26M227 436h90M659 436h114M179 444h26M227 444h98M651 444h122M179 452h26M251 452h50M643 452h122M171 460h26M259 460h34M635 460h122M163 468h26M267 468h18M307 468h26M627 468h122M155 476h26M299 476h42M619 476h122M291 484h42M611 484h122M291 492h34M611 492h114M163 500h2M291 500h26M675 500h42M155 508h18M283 508h26M683 508h26M147 516h34M283 516h18M691 516h10M19 524h10M139 524h50M283 524h10M11 532h26M139 532h42M203 532h10M283 532h2M379 532h18M19 540h10M155 540h18M195 540h26M371 540h34M163 548h2M187 548h42M363 548h50M179 556h50M355 556h66M11 564h10M187 564h34M347 564h90M3 572h26M195 572h18M339 572h106M3 580h26M203 580h2M331 580h122"/><path stroke-width="3" stroke-dasharray="3 5" d="M3 4.5h27M235 4.5h131M771 4.5h3M3 12.5h19M227 12.5h131M771 12.5h3M3 20.5h11M219 20.5h131M739 20.5h3M771 20.5h3M3 28.5h3M211 28.5h131M731 28.5h11M771 28.5h3M203 36.5h131M723 36.5h19M771 36.5h3M211 44.5h115M715 44.5h27M771 44.5h3M219 52.5h99M707 52.5h35M771 52.5h3M227 60.5h83M699 60.5h43M771 60.5h3M235 68.5h67M691 68.5h51M771 68.5h3M243 76.5h51M683 76.5h59M771 76.5h3M251 84.5h35M675 84.5h67M771 84.5h3M667 92.5h75M771 92.5h3M659 100.5h83M771 100.5h3M651 108.5h91M771 108.5h3M643 116.5h99M771 116.5h3M635 124.5h107M771 124.5h3M627 132.5h115M771 132.5h3M619 140.5h123M771 140.5h3M611 148.5h131M771 148.5h3M603 156.5h139M763 156.5h11M595 164.5h139M755 164.5h19M587 172.5h139M747 172.5h27M339 180.5h3M579 180.5h139M739 180.5h35M339 188.5h11M571 188.5h139M731 188.5h43M339 196.5h19M563 196.5h139M723 196.5h51M339 204.5h27M555 204.5h139M715 204.5h59M331 212.5h43M547 212.5h139M707 212.5h67M323 220.5h59M539 220.5h139M699 220.5h75M315 228.5h75M531 228.5h139M691 228.5h83M307 236.5h75M539 236.5h123M683 236.5h91M299 244.5h75M547 244.5h107M675 244.5h99M3 252.5h19M291 252.5h75M555 252.5h91M675 252.5h99M3 260.5h19M283 260.5h75M515 260.5h27M563 260.5h83M675 260.5h99M3 268.5h11M275 268.5h75M515 268.5h35M571 268.5h75M675 268.5h99M3 276.5h3M267 276.5h75M515 276.5h43M579 276.5h67M675 276.5h99M259 284.5h75M507 284.5h59M587 284.5h59M675 284.5h91M259 292.5h67M499 292.5h75M595 292.5h51M675 292.5h83M259 300.5h59M491 300.5h91M603 300.5h43M675 300.5h75M211 308.5h3M259 308.5h51M483 308.5h107M675 308.5h67M203 316.5h19M259 316.5h43M475 316.5h123M675 316.5h59M195 324.5h35M275 324.5h19M467 324.5h155M187 332.5h59M283 332.5h3M467 332.5h147M179 340.5h67M467 340.5h139M171 348.5h75M411 348.5h27M467 348.5h131M163 356.5h83M403 356.5h35M467 356.5h123M155 364.5h83M395 364.5h43M467 364.5h115M147 372.5h83M387 372.5h51M467 372.5h107M139 380.5h83M379 380.5h59M467 380.5h99M147 388.5h67M371 388.5h67M467 388.5h91M147 396.5h35M363 396.5h75M467 396.5h83M147 404.5h27M355 404.5h67M459 404.5h83M155 412.5h11M347 412.5h67M451 412.5h83M43 420.5h19M339 420.5h67M459 420.5h67M35 428.5h35M331 428.5h67M467 428.5h51M27 436.5h43M339 436.5h51M475 436.5h35M27 444.5h35M347 444.5h35M483 444.5h19M35 452.5h19M211 452.5h3M347 452.5h27M491 452.5h3M771 452.5h3M203 460.5h11M347 460.5h19M763 460.5h11M195 468.5h19M355 468.5h3M755 468.5h19M35 476.5h11M187 476.5h27M747 476.5h27M35 484.5h19M179 484.5h27M339 484.5h3M739 484.5h35M35 492.5h19M187 492.5h11M331 492.5h11M731 492.5h43M3 500.5h3M35 500.5h11M323 500.5h27M723 500.5h51M315 508.5h43M715 508.5h59M307 516.5h59M627 516.5h35M707 516.5h67M299 524.5h67M627 524.5h43M699 524.5h75M291 532.5h67M627 532.5h51M707 532.5h67M283 540.5h67M627 540.5h59M715 540.5h59M43 548.5h3M291 548.5h51M627 548.5h67M723 548.5h51M35 556.5h3M299 556.5h35M619 556.5h83M731 556.5h43M67 564.5h11M251 564.5h27M307 564.5h19M611 564.5h83M739 564.5h35M67 572.5h3M243 572.5h27M603 572.5h83M235 580.5h27M595 580.5h83"/><path stroke-width="4" stroke-dasharray="4 4" d="M34 4h52M114 4h28M26 12h60M114 12h36M18 20h68M114 20h44M10 28h76M114 28h52M2 36h84M106 36h68M2 44h76M98 44h84M2 52h68M90 52h92M2 60h60M82 60h92M2 68h52M74 68h92M2 76h44M66 76h92M2 84h36M58 84h92M2 92h28M50 92h92M2 100h20M42 100h92M42 108h84M50 116h68M2 124h28M58 124h52M2 132h36M66 132h36M2 140h28M74 140h20M2 148h20M82 148h4M2 156h12M2 164h4M386 236h12M378 244h116M370 252h124M362 260h132M18 268h4M354 268h140M10 276h12M346 276h148M2 284h20M338 284h148M770 284h4M2 292h20M330 292h148M762 292h12M2 300h28M322 300h148M754 300h20M2 308h28M314 308h148M746 308h28M2 316h4M306 316h148M738 316h36M298 324h52M626 324h20M746 324h28M290 332h52M618 332h44M754 332h20M610 340h52M762 340h12M66 348h20M602 348h60M770 348h4M66 356h28M594 356h68M66 364h28M586 364h76M66 372h28M578 372h84M58 380h28M570 380h92M50 388h28M562 388h100M42 396h28M554 396h108M546 404h116M538 412h124M530 420h124M522 428h124M74 436h12M514 436h124M66 444h20M506 444h124M2 452h12M58 452h20M498 452h124M2 460h20M58 460h20M514 460h100M2 468h20M66 468h12M242 468h4M522 468h84M2 476h12M234 476h20M530 476h68M226 484h28M538 484h52M58 492h12M218 492h28M50 500h20M210 500h28M2 508h4M42 508h28M218 508h12M2 516h4M50 516h20M90 532h12M90 540h12M50 548h12M90 548h4M42 556h12M42 564h4M138 564h20M698 564h12M74 572h12M130 572h36M274 572h12M690 572h28M66 580h20M130 580h28M266 580h28M682 580h44"/><path stroke-width="5" stroke-dasharray="5 3" d="M386 4.5h125M378 12.5h133M370 20.5h133M362 28.5h133M354 36.5h133M346 44.5h133M338 52.5h133M330 60.5h133M322 68.5h133M314 76.5h133M306 84.5h133M298 92.5h133M290 100.5h133M290 108.5h125M290 116.5h117M298 124.5h101M306 132.5h85M314 140.5h69M322 148.5h53M338 156.5h29M346 164.5h13M90 196.5h13M82 204.5h29M74 212.5h45M66 220.5h61M58 228.5h77M50 236.5h93M42 244.5h93M42 252.5h85M42 260.5h77M42 268.5h69M42 276.5h61M42 284.5h53M50 292.5h37M50 300.5h29M50 308.5h21M50 316.5h13M10 332.5h37M2 340.5h37M2 348.5h29M2 356.5h21M2 364.5h13M2 372.5h5M122 412.5h13M114 420.5h29M426 420.5h13M106 428.5h37M418 428.5h29M106 436.5h29M410 436.5h45M106 444.5h21M402 444.5h61M98 452.5h21M394 452.5h69M98 460.5h13M386 460.5h69M378 468.5h69M370 476.5h69M506 476.5h5M90 484.5h21M362 484.5h69M506 484.5h13M90 492.5h29M370 492.5h53M506 492.5h21M90 500.5h21M378 500.5h37M498 500.5h37M90 508.5h13M386 508.5h21M490 508.5h61M482 516.5h61M474 524.5h61M466 532.5h61M458 540.5h61M450 548.5h61M458 556.5h45M466 564.5h29M474 572.5h13"/><path stroke-width="6" stroke-dasharray="6 2" d="M185 52h6M177 60h22M169 68h38M161 76h54M153 84h70M145 92h78M137 100h86M129 108h86M121 116h86M113 124h86M105 132h86M33 140h14M97 140h86M25 148h30M89 148h86M17 156h46M89 156h78M9 164h62M97 164h62M1 172h78M105 172h46M1 180h86M113 180h30M1 188h78M113 188h22M1 196h70M1 204h62M1 212h54M1 220h46M1 228h38M97 372h6M89 380h22M81 388h38M73 396h46M65 404h46M73 412h30M257 484h6M249 492h22M241 500h30M233 508h30M225 516h30M233 524h22M241 532h6M105 540h6M97 548h38M97 556h30M169 572h6M161 580h22"/><path stroke-width="7" stroke-dasharray="7 1" d="M505 20.5h7M497 28.5h15M489 36.5h23M481 44.5h31M473 52.5h39M465 60.5h47M457 68.5h55M449 76.5h63M441 84.5h71M433 92.5h79M425 100.5h87M417 108.5h95M409 116.5h103M401 124.5h103M393 132.5h103M385 140.5h103M377 148.5h103M369 156.5h111M361 164.5h119M353 172.5h127M361 180.5h119M369 188.5h111M377 196.5h103M385 204.5h95M393 212.5h87M401 220.5h79M137 244.5h15M129 252.5h23M121 260.5h31M113 268.5h39M105 276.5h47M97 284.5h55M89 292.5h55M81 300.5h55M73 308.5h55M65 316.5h55M57 324.5h55M89 332.5h15M41 340.5h7M33 348.5h15M25 356.5h23M17 364.5h31M9 372.5h39M1 380.5h39M1 388.5h31M1 396.5h23M145 428.5h7M137 436.5h15M129 444.5h23M121 452.5h31M465 452.5h7M113 460.5h31M457 460.5h23M113 468.5h23M449 468.5h39M441 476.5h47M433 484.5h55M121 492.5h23M425 492.5h63M113 500.5h31M417 500.5h63M105 508.5h31M409 508.5h63M553 508.5h47M105 516.5h23M401 516.5h63M545 516.5h55M409 524.5h47M537 524.5h63M417 532.5h31M529 532.5h71M425 540.5h15M521 540.5h79M513 548.5h87M505 556.5h95M497 564.5h95M489 572.5h95M481 580.5h95"/></g><path class="touch" d="M654.5 316.5h12M660.5 310.5v12"/></svg></div>
+    <div class="caption">
+      <h1>Bonsai</h1>
+    </div>
+  </div></div>
+</main>
+<footer class="foot">
+  <div>
+    <svg class="glyphs" viewBox="0 0 81 33" width="81" height="33" aria-hidden="true" focusable="false">
+      <defs>
+        <g id="g-ring"><circle cx="4.500" cy="4.500" r="4"/><circle cx="4.500" cy="4.500" r="1.500"/></g>
+        <g id="g-eye"><circle cx="4.500" cy="4.500" r="4"/><circle class="b" cx="4.500" cy="4.500" r="1.500"/></g>
+        <g id="g-sq" class="c"><path d="M.5 .5H8.500V8.500H.5z"/><path class="b" d="M3 3H6V6H3z"/></g>
+        <path id="g-x" stroke-width="1.400" d="M1 1L8 8M8 1L1 8"/>
+        <path id="g-quad" class="b c" d="M0 0H3V3H0zM6 0H9V3H6zM3 3H6V6H3zM0 6H3V9H0zM6 6H9V9H6z"/>
+        <path id="g-plus" class="c" d="M2 4.500H7M4.500 2V7"/>
+        <path id="g-tick" d="M2.500 2.500L6.500 6.500"/>
+        <path id="g-dot" class="b c" d="M4 4H5V5H4z"/>
+      </defs>
+      <use href="#g-ring"/><use href="#g-eye" x="12"/><use href="#g-x" x="24"/><use href="#g-sq" x="36"/><use href="#g-ring" x="48"/><use href="#g-tick" x="60" opacity=".7"/><use href="#g-dot" x="72" opacity=".6"/>
+      <use href="#g-x" y="12"/><use href="#g-ring" x="12" y="12"/><use href="#g-quad" x="24" y="12"/><use href="#g-x" x="36" y="12"/><use href="#g-plus" x="48" y="12" opacity=".8"/><use href="#g-dot" x="60" y="12" opacity=".8"/><use href="#g-dot" x="72" y="12" opacity=".4"/>
+      <use href="#g-sq" y="24"/><circle cx="16.500" cy="28.500" r="4"/><circle cx="16.500" cy="28.500" r="1.500" fill="var(--signal)" stroke="none"/><use href="#g-x" x="24" y="24"/><use href="#g-tick" x="36" y="24" opacity=".7"/><use href="#g-dot" x="48" y="24" opacity=".8"/><use href="#g-dot" x="60" y="24" opacity=".5"/><use href="#g-dot" x="72" y="24" opacity=".25"/>
+    </svg>
+    <p>© 2026 <a href="index.html">INT13 LABS</a></p>
+    <p>Made with <a href="https://github.com/stephc-int13/carnet">Carnet</a>&nbsp;&#10010;&nbsp;<a href="https://crayfish.dev">Crayfish</a></p>
+  </div>
+</footer>
+<div class="grain" aria-hidden="true"></div>
+</body>
+</html>
