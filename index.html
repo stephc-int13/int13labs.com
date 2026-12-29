@@ -66,35 +66,13 @@ a{color:inherit}
 @media (forced-colors:active){
   .menu p:has(+ ul a[aria-current]){forced-color-adjust:none;background:Highlight;color:HighlightText}
 }
-.menu a{position:relative;display:block;padding-left:11px;color:var(--name);text-decoration:none;white-space:nowrap}
-.menu a span{margin-inline:-4px;padding-inline:4px}
+.menu :is(a,span){position:relative;display:block;padding-left:11px;color:var(--name);text-decoration:none;white-space:nowrap;transition:color .2s}
+.menu a:hover,.menu a:focus-visible{color:var(--bone)}
 .menu a:focus-visible{outline-offset:1px}
 .menu a[aria-current]{color:var(--bone);font-weight:700}
 .menu a[aria-current]::before{content:"";display:inline-block;width:4px;height:4px;margin-left:-11px;margin-right:7px;vertical-align:2px;border-radius:50%;background:var(--mint)}
 .skip{position:fixed;top:12px;left:var(--left);z-index:11;padding:4px 11px;background:var(--ground)}
 .skip:not(:focus){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-
-/* The ink and mint fill rise together, so the lettering reverses exactly
-   where the underline crosses it. The whole menu row remains clickable. */
-@media screen and (forced-colors:none){
-  @supports (background-clip:text) and (-webkit-text-fill-color:transparent){
-    .statement a,.qa a{--underline:var(--rest)}
-    :is(.statement,.qa,.foot) a{margin-inline:-1px;padding-inline:1px}
-    .menu a span,.statement a,.qa a,.foot a,.skip{
-      text-decoration:none;
-      -webkit-box-decoration-break:clone;box-decoration-break:clone;
-      background-image:linear-gradient(#141413 0 0),linear-gradient(currentColor 0 0),
-                       linear-gradient(#5DFFB0 0 0),linear-gradient(var(--underline,transparent) 0 0);
-      background-clip:text,text,border-box,border-box;
-      background-repeat:no-repeat;background-position:left bottom;
-      background-size:100% var(--rise,0%),100% 100%,100% var(--rise,0%),100% 1px;
-      -webkit-text-fill-color:transparent;
-      transition:background-size var(--sweep,.18s) cubic-bezier(.25,.65,.35,1);
-    }
-    a:focus-visible{--rise:100%;--sweep:.14s}
-    @media (hover:hover){a:hover{--rise:100%;--sweep:.14s}}
-  }
-}
 
 /* ---------- Hero (locked) ---------- */
 main{overflow-x:clip}
@@ -133,7 +111,8 @@ main{overflow-x:clip}
 .glyphs{grid-row:1/3;margin-top:7px;flex:none;width:81px;height:33px;fill:none;stroke:currentColor;stroke-width:1}
 .glyphs .b{fill:currentColor;stroke:none}
 .glyphs .c{shape-rendering:crispEdges}
-.foot a{text-decoration:none}
+.foot a{text-decoration:none;transition:color .2s}
+.foot a:hover,.foot a:focus-visible{color:var(--bone)}
 
 /* A halftone ellipse follows the menu position. On phones only the right half
    is visible. The mobile rail alone travels, without filtering the page behind it. */
@@ -317,7 +296,7 @@ body{isolation:isolate}
 .p-home .foot{margin-top:56px}
 .faq .chapter{--half:calc(min(100%,var(--fig)) / 2)}
 .qa{margin-top:16px}
-.statement a,.qa a{text-underline-offset:.2em;text-decoration-color:var(--rest)}
+.statement a,.qa a{text-decoration:underline 1px var(--mint);text-underline-offset:.2em}
 .qa div{display:grid;grid-template-columns:var(--half) minmax(0,1fr);padding:14px 0 0;border-top:1px solid var(--hair);font-size:18px;line-height:27px;letter-spacing:.005em}
 .qa dt{padding-right:32px;font-weight:500;text-wrap:balance}
 .qa dd{max-width:25em;text-wrap:pretty}
@@ -751,27 +730,27 @@ https://commons.wikimedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour_2.svg</desc
   <nav class="menu" aria-label="Primary">
     <p id="m-software">SOFTWARE</p>
     <ul aria-labelledby="m-software">
-      <li><a href="#crayfish"><span>Crayfish</span></a></li>
-      <li><a href="#minigun"><span>Minigun</span></a></li>
-      <li><a href="#booterm"><span>Booterm</span></a></li>
-      <li><a href="#carnet"><span>Carnet</span></a></li>
-      <li><a href="#bonsai"><span>Bonsai</span></a></li>
+      <li><a href="#crayfish">Crayfish</a></li>
+      <li><a href="#minigun">Minigun</a></li>
+      <li><a href="#booterm">Booterm</a></li>
+      <li><a href="#carnet">Carnet</a></li>
+      <li><a href="#bonsai">Bonsai</a></li>
     </ul>
     <p id="m-hardware">HARDWARE</p>
     <ul aria-labelledby="m-hardware">
-      <li><a href="#maestro"><span>Maestro</span></a></li>
-      <li><a href="#nibble"><span>Nibble</span></a></li>
+      <li><a href="#maestro">Maestro</a></li>
+      <li><a href="#nibble">Nibble</a></li>
     </ul>
     <p id="m-games">GAMES</p>
     <ul aria-labelledby="m-games">
-      <li><a href="#shogun-redux"><span>Shogun:Redux</span></a></li>
-      <li><a href="#hothotdog"><span>HOTHOTDOG</span></a></li>
-      <li><a href="#estran"><span>Estran</span></a></li>
+      <li><a href="#shogun-redux">Shogun:Redux</a></li>
+      <li><a href="#hothotdog">HOTHOTDOG</a></li>
+      <li><a href="#estran">Estran</a></li>
     </ul>
     <ul>
-      <li><a href="#faq"><span>FAQ</span></a></li>
-      <li><a href="mailto:info@int13labs.com"><span>Contact</span></a></li>
-      <li><a href="#"><span>RSS</span></a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="mailto:info@int13labs.com">Contact</a></li>
+      <li><a href="#">RSS</a></li>
     </ul>
   </nav>
 </header>
