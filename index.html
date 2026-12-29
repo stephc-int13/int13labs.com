@@ -6,10 +6,13 @@
 <meta name="theme-color" content="#141413">
 <title>INT13 LABS</title>
 <link rel="icon" type="image/svg+xml" href="./assets/int13-favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=Sofia+Sans+Semi+Condensed:wght@400..700&display=swap">
 <style>
+/* ---------- Fonts: local files only, SIL OFL 1.1 ---------- */
+@font-face{font-family:"Archivo Narrow";font-style:normal;font-weight:400 700;font-display:swap;src:url("./assets/fonts/archivo-narrow-400-700-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Archivo Narrow";font-style:normal;font-weight:400 700;font-display:swap;src:url("./assets/fonts/archivo-narrow-400-700-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Archivo Narrow";font-style:italic;font-weight:400 700;font-display:swap;src:url("./assets/fonts/archivo-narrow-400-700-italic-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Archivo Narrow";font-style:italic;font-weight:400 700;font-display:swap;src:url("./assets/fonts/archivo-narrow-400-700-italic-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 /* ---------- Layout constants ----------
    --max   centred container; hero, rail, content and footer all share it
    --u     one hero unit. 1px from 460px up (1:1 with the locked 1440x900 plate),
@@ -24,7 +27,6 @@
   --u:clamp(.64px,calc(.36px + .092vw),1px);
   --sh:0px;
   --vy:max(0px,calc((100vh - var(--u) * 900) / 2));
-  --inset:calc(var(--pad) + (100% - 56px)/6);
   --text:calc(50% - 98px);
   --gap:160px;
 }
@@ -33,7 +35,7 @@
 
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--ground);-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{position:relative;background:var(--ground);color:var(--bone);font:400 14px/1.45 "Sofia Sans Semi Condensed","Arial Narrow",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{position:relative;background:var(--ground);color:var(--bone);font:400 14px/1.45 "Archivo Narrow","Arial Narrow",Arial,sans-serif;font-synthesis:none;-webkit-font-smoothing:antialiased}
 ul{list-style:none}
 svg,img{display:block}
 a{color:inherit}
@@ -78,21 +80,14 @@ main{overflow-x:clip}
 
 /* ---------- Content ---------- */
 .sheet{width:100%;max-width:var(--max);margin-inline:auto;padding-top:var(--gap)}
-.type{position:relative;z-index:2;margin-left:var(--text);margin-right:var(--pad);overflow-wrap:break-word}
-.type h2{max-width:19em;font-size:34px;line-height:40px;font-weight:400;letter-spacing:-.005em;text-wrap:balance}
-.type p{max-width:29em;font-size:17px;line-height:26px;text-wrap:pretty}
+.type{position:relative;z-index:2;margin-left:var(--text);margin-right:var(--pad);overflow-wrap:break-word;font-family:"Archivo Narrow","Arial Narrow",Arial,sans-serif}
+.type h2{max-width:19em;font-family:"Archivo Narrow","Arial Narrow",Arial,sans-serif;font-size:36px;line-height:42px;font-weight:500;letter-spacing:-.005em;text-wrap:balance}
+.type p{max-width:25em;font-size:18px;line-height:27px;letter-spacing:.005em;text-wrap:pretty}
 .type h2+p{margin-top:32px}
-.type p+p{margin-top:26px}
-.art{margin-left:var(--inset);margin-right:var(--pad)}
-.art svg{width:100%;height:auto;background:#1A1A19}
-.type+.art{margin-top:80px}
-figcaption{position:relative;z-index:2;margin-top:12px;color:var(--mute);font-size:13px;line-height:20px}
-.split{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:end;margin-left:var(--inset);margin-right:var(--pad)}
-.split .art,.split .type{margin-inline:0}
-.split .type{padding-bottom:32px}
+.type p+p{margin-top:27px}
 .rows{margin-top:48px;border-bottom:1px solid var(--hair)}
-.rows li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 24px;padding:13px 0;border-top:1px solid var(--hair);font-size:17px;line-height:24px}
-.rows span{color:var(--mute)}
+.rows li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 24px;padding:13px 0;border-top:1px solid var(--hair);font-size:17px;line-height:24px}
+.rows span{color:var(--mute);font:400 15px/24px "Archivo Narrow","Arial Narrow",Arial,sans-serif;letter-spacing:.01em}
 
 /* ---------- Footer ---------- */
 .foot{position:relative;z-index:2;width:100%;max-width:var(--max);margin:var(--gap) auto 0;padding:0 var(--pad) 40px;overflow-x:clip}
@@ -110,7 +105,7 @@ figcaption{position:relative;z-index:2;margin-top:12px;color:var(--mute);font-si
    The veil bleeds off the top-left corner of the screen and feathers out along a quarter-ellipse,
    with a subtle 4px halftone dot screen so links stay crisp even over bright rock facets. */
 @media (max-width:820px){
-  :root{--pad:20px;--inset:0px;--text:120px;--gap:96px}
+  :root{--pad:20px;--text:120px;--gap:96px}
   .menu{top:24px;left:var(--pad);width:76px;line-height:24px}
   .menu ul+ul{margin-top:24px}
   .menu a{color:#A4A49F}
@@ -123,11 +118,8 @@ figcaption{position:relative;z-index:2;margin-top:12px;color:var(--mute);font-si
     mask-image:radial-gradient(ellipse 96% 94% at 0% 0%,#000 0%,#000 34%,rgb(0 0 0/.86) 48%,rgb(0 0 0/.50) 65%,rgb(0 0 0/.16) 81%,transparent 98%)}
   .skip{left:120px}
   .type h2{font-size:28px;line-height:34px}
-  .type+.art{margin-top:56px}
-  .art{margin-right:0}
-  figcaption{margin-left:var(--text);margin-right:var(--pad)}
-  .split{display:block;margin-right:0}
-  .split .type{margin:40px var(--pad) 0 var(--text);padding-bottom:0}
+  .type p{font-size:17px;line-height:26px;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 4}
+  .type p+p{margin-top:26px}
   .foot{padding-bottom:28px}
   .foot div{grid-template-columns:100px 1fr}
   @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
@@ -315,69 +307,33 @@ body{isolation:isolate}
     </div></div>
   </section>
 
-  <!-- Placeholder content: scroll and overlap test only -->
+  <!-- Placeholder copy, text only. Replaced when real copy exists. -->
   <section class="sheet" id="content" tabindex="-1">
-    <div class="type" lang="la">
-      <h2>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</h2>
-      <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
-    </div>
-    <figure class="art">
-      <!-- One-point colonnade, vanishing point 820,300 -->
-      <svg viewBox="0 0 1200 675" role="img" aria-label="Placeholder plate: dark colonnade">
-        <path fill="#171716" d="M0 0H1200L911.200 228H623.200z"/>
-        <path fill="#20201F" d="M0 675H1200L911.200 390H623.200z"/>
-        <path fill="#1C1C1B" d="M1200 0V675L911.200 390V228z"/>
-        <path fill="#0E0E0D" d="M623.200 228H911.200V390H623.200z"/>
-        <path fill="#2B2B29" d="M0 0L114.800 42V622.500L0 675zM246 90L328 120V525L246 562.500zM418.200 153L475.600 174V457.500L418.200 483.750zM541.200 198L582.200 213V408.750L541.200 427.500z"/>
-        <path fill="#5A5A56" d="M114.800 42L246 90V562.500L114.800 622.500zM328 120L418.200 153V483.750L328 525zM475.600 174L541.200 198V427.500L475.600 457.500zM582.200 213L623.200 228V390L582.200 408.750z"/>
-        <path fill="#3A3A37" d="M114.800 622.500H1146.800L1086 562.500H246zM328 525H1048L1006.200 483.750H418.200zM475.600 457.500H979.600L949.200 427.500H541.200zM582.200 408.750H930.200L911.200 390H623.200z"/>
-        <path fill="#272725" d="M1146.800 622.500L1086 562.500V423.700L1146.800 452zM1048 525L1006.200 483.750V386.600L1048 406zM979.600 457.500L949.200 427.500V360.100L979.600 374.200zM930.200 408.750L911.200 390V342.400L930.200 351.300z"/>
-      </svg>
-      <figcaption>Placeholder plate, 16:9</figcaption>
-    </figure>
-  </section>
-
-  <section class="sheet">
-    <div class="split">
-      <figure class="art">
-        <!-- Facade: repeated deep recess, one raking shadow -->
-        <svg viewBox="0 0 800 1000" role="img" aria-label="Placeholder plate: concrete facade in raking light">
-          <defs><pattern id="cell" width="160" height="200" patternUnits="userSpaceOnUse">
-            <path fill="#353532" d="M0 0H160V200H0z"/><path fill="#0F0F0E" d="M20 24H140V176H20z"/>
-            <path fill="#1D1D1C" d="M20 24L52 48V152L20 176z"/><path fill="#5E5E59" d="M20 176L52 152H140V176z"/>
-          </pattern></defs>
-          <path fill="url(#cell)" d="M0 0H800V1000H0z"/>
-          <path fill="#0B0B0A" fill-opacity=".68" d="M0 0H800V180L0 760z"/>
-        </svg>
-        <figcaption>Placeholder plate, 4:5</figcaption>
-      </figure>
-      <div class="type" lang="la">
-        <h2>Excepteur sint occaecat cupidatat non proident.</h2>
-        <p>Sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam.</p>
-        <p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.</p>
-      </div>
+    <div class="type">
+      <h2>A page of text has to hold without any pictures.</h2>
+      <p>This copy is a placeholder. It shows how a paragraph sits beside the menu, how the lines space out on a dark ground, and whether the eye finds the start of the next one without effort.</p>
+      <p>A short paragraph proves very little. A long one shows the faults: a line that runs too wide, a thin stroke that disappears, commas that clot, a grey that turns out to be uneven halfway down the page. Titles in italics, <em>Architecton</em> for example, and years such as 1968 or 2024 should sit in the line without asking for attention. So should the marks nobody looks at: “double quotes”, ‘single quotes’, a dash — like this one — and the apostrophe in the reader’s way.</p>
+      <p>Then there is the second page, and the tenth. The menu stays where it is, at thirteen pixels, on the left. The text has to be clearly something else, or clearly the same thing.</p>
     </div>
   </section>
 
   <section class="sheet">
-    <figure class="art">
-      <!-- Stair in section, lit from upper left -->
-      <svg viewBox="0 0 1200 514" role="img" aria-label="Placeholder plate: stair in section">
-        <path fill="#232321" d="M0 0H1200V514H0z"/>
-        <path fill="#1A1A19" d="M760 0H1200V514H760z"/>
-        <path fill="#0D0D0C" d="M0 514V454H120V404H240V354H360V304H480V254H600V204H720V154H840V104H1200V514z"/>
-        <path fill="#64645F" d="M0 454H120V461H0zM120 404H240V411H120zM240 354H360V361H240zM360 304H480V311H360zM480 254H600V261H480zM600 204H720V211H600zM720 154H840V161H720zM840 104H1200V111H840z"/>
-        <path fill="#363633" d="M0 461H28V514H0zM120 411H148V514H120zM240 361H268V514H240zM360 311H388V514H360zM480 261H508V514H480zM600 211H628V514H600zM720 161H748V514H720zM840 111H868V514H840z"/>
-      </svg>
-      <figcaption>Placeholder plate, 21:9</figcaption>
-    </figure>
-    <div class="type" lang="la" style="margin-top:64px">
-      <h2>Quis autem vel eum iure.</h2>
+    <div class="type" lang="fr">
+      <h2>Le français demande un peu plus de place.</h2>
+      <p>Ce texte est provisoire. Il sert à vérifier les accents, la cédille, les ligatures et la ponctuation : « à l’œuvre », « çà et là », « où êtes-vous ? » — et des mots comme <em>cœur</em>, <em>forêt</em>, <em>Noël</em> ou <em>garçon</em>.</p>
+      <p>Une phrase française est souvent plus longue que sa version anglaise. La colonne doit l’accepter sans couper trop de mots, et sans que l’interligne paraisse serré. Les capitales gardent leurs accents : À, É, È, Ç, Œ.</p>
+      <p>é è ê à ç œ — 0123456789</p>
+    </div>
+  </section>
+
+  <section class="sheet">
+    <div class="type">
+      <h2>Set in</h2>
       <ul class="rows">
-        <li>Neque porro <span>Dolorem</span></li>
-        <li>Quisquam est <span>Ipsum</span></li>
-        <li>Adipisci velit <span>Tempora</span></li>
-        <li>Magnam aliquam <span>Labore</span></li>
+        <li>Headings <span>Archivo Narrow 500, 36/42</span></li>
+        <li>Text <span>Archivo Narrow 400, 18/27</span></li>
+        <li>Menu and footer <span>Archivo Narrow 500, 13/20</span></li>
+        <li>Fonts for this page <span>38.7 KB</span></li>
       </ul>
     </div>
   </section>
