@@ -296,16 +296,31 @@ body{isolation:isolate}
 .type .statement{max-width:27em;font-size:20px;line-height:28px;letter-spacing:-.005em;text-wrap:balance}
 .work,.group{scroll-margin-top:calc(var(--top) + var(--cap))}
 .faq{scroll-margin-top:max(0px,var(--top) - 13px)}
-/* The tip is 48 plate units above the bottom of the stage. Frame the opening
-   passage with two hairlines, each the width of the reading column. */
+/* The rock ends 48 units above the stage edge. Keep the first hairline
+   at least 88px below the tip and just off the first desktop screen. */
 .p-home{--hair:#555550;--section-gap:136px}
-#philosophy{position:relative;margin-top:calc(88px - var(--u) * 48);margin-bottom:var(--section-gap);scroll-margin-top:var(--top)}
+#philosophy{position:relative;margin-top:max(88px - var(--u) * 48,var(--screen) - var(--hero) + 12px);margin-bottom:var(--section-gap);scroll-margin-top:var(--top)}
 .intro{scroll-margin-top:var(--top);padding-block:32px;border-block:1px solid var(--hair)}
 .intro .statement{margin-top:32px}
 .tenets li{font-size:18px;line-height:24px;letter-spacing:.005em;text-wrap:pretty}
 .tenets li+li{margin-top:6px}
 /* The last section ends with its content, including when it has just the contact row. */
 .p-home .foot{margin-top:32px}
+/* On short screens the last links share the footer's height.
+   Keep the rule and both columns inside the FAQ measure. */
+@media (max-height:599px){
+  .p-home .foot{padding-inline:0}
+  .p-home .foot div{width:var(--column,auto);margin-inline:auto;grid-template-columns:minmax(0,1fr) auto;column-gap:16px}
+  .p-home .foot p{grid-column:1;white-space:normal}
+  .p-home .glyphs{grid-column:2}
+}
+@media (max-height:599px) and (max-width:820px){
+  .p-home .foot div{margin-inline:var(--text) var(--pad)}
+}
+@media (max-height:599px) and (max-width:420px){
+  .p-home .foot div{display:block}
+  .p-home .glyphs{margin:0 0 10px}
+}
 .faq .chapter{--half:calc(min(100%,var(--fig)) / 2)}
 .qa{margin-top:16px}
 .statement a,.qa a{text-decoration:underline 1px var(--mint);text-underline-offset:.2em}
