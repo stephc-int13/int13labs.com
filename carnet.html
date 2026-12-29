@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141413">
+<title>Carnet | int13 Labs</title>
+<link rel="icon" type="image/svg+xml" href="./assets/int13-favicon.svg">
+<style>
+/* ---------- Fonts: local files only, SIL OFL 1.1 ---------- */
+@font-face{font-family:"Archivo Narrow";font-style:normal;font-weight:400 700;font-display:swap;src:url("./assets/fonts/archivo-narrow-400-700-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Archivo Narrow";font-style:normal;font-weight:400 700;font-display:swap;src:url("./assets/fonts/archivo-narrow-400-700-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Archivo Narrow";font-style:italic;font-weight:400 700;font-display:swap;src:url("./assets/fonts/archivo-narrow-400-700-italic-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Archivo Narrow";font-style:italic;font-weight:400 700;font-display:swap;src:url("./assets/fonts/archivo-narrow-400-700-italic-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* ---------- Layout constants ----------
+   --max   centred container; hero, rail, content and footer all share it
+   --u     one hero unit. 1px from 460px up (1:1 with the locked 1440x900 plate),
+           easing to .95px at 390 and .90px at 320 (wordmark 300 / 285 / 270)
+   --sh    camera shift: narrow screens centre on the wordmark (x=772), not the plate (x=720)
+   --vy    vertical centring of the 900-unit plate in taller windows; the rail uses it too,
+           so menu and rock keep their locked relation
+   --text  left edge of the reading column: on wide screens, the wordmark's own left edge */
+:root{
+  --ground:#141413;--signal:#FFF12B;--mint:#5DFFB0;--bone:#F5F5F3;--mute:#888884;--rest:#949490;--hair:#2E2E2C;
+  --max:1440px;--pad:40px;
+  --u:clamp(.64px,calc(.36px + .092vw),1px);
+  --sh:0px;
+  --vy:max(0px,calc((100vh - var(--u) * 900) / 2));
+  --text:calc(50% - 98px);
+  --gap:160px;
+}
+@supports (height:100svh){:root{--vy:max(0px,(100svh - var(--u)*900)/2)}}
+@supports (height:round(down,1.5px,1px)){:root{--vy:round(down,max(0px,(100svh - var(--u)*900)/2),1px)}}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ground);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{position:relative;background:var(--ground);color:var(--bone);font:400 14px/1.45 "Archivo Narrow","Arial Narrow",Arial,sans-serif;font-synthesis:none;-webkit-font-smoothing:antialiased}
+ul{list-style:none}
+svg,img{display:block}
+a{color:inherit}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:1px solid var(--signal);outline-offset:3px}
+#content:focus{outline:none}
+
+/* Layer order: images 0, grain 1, type and signs 2 (9 on mobile, above the veil), rail 10 */
+.grain{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.04;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.713' numOctaves='3' seed='29' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.8 0 0 0 -.55 1.8 0 0 0 -.55 1.8 0 0 0 -.55 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='512' height='512' filter='url(%23g)'/%3E%3C/svg%3E") 0 0/512px 512px}
+
+/* ---------- Rail ----------
+   Bright labels, quiet names. Tone, weight, tracking and space separate them; no extra colour. */
+.rail{position:static}
+.veil{display:none}
+.menu{position:fixed;top:calc(var(--vy) + 44px);left:max(var(--pad),calc(50% - var(--max) / 2 + var(--pad)));z-index:10;--groups:28px;--name:#8A8A85;width:115px;font:400 13px/20px "Archivo Narrow","Arial Narrow",Arial,sans-serif;letter-spacing:.01em}
+.menu ul+*{margin-top:var(--groups)}
+.menu p{margin-bottom:2px;padding-left:11px;font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--bone)}
+.menu :is(a,span){position:relative;display:block;padding-left:11px;color:var(--name);text-decoration:none;white-space:nowrap;transition:color .2s}
+.menu a:hover,.menu a:focus-visible{color:var(--bone)}
+.menu a:focus-visible{outline-offset:1px}
+.menu a[aria-current]{color:var(--bone);font-weight:700}
+.menu a[aria-current]::before{content:"";display:inline-block;width:4px;height:4px;margin-left:-11px;margin-right:7px;vertical-align:2px;border-radius:50%;background:var(--mint)}
+.skip{position:fixed;top:12px;left:max(var(--pad),calc(50% - var(--max) / 2 + var(--pad)));z-index:11;padding:4px 11px;background:var(--ground)}
+.skip:not(:focus){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- Hero (locked) ---------- */
+main{overflow-x:clip}
+.hero{min-height:100vh;min-height:100svh;padding-top:var(--vy);overflow-x:clip}
+.stage{position:relative;overflow:hidden;overflow:clip;width:100%;max-width:var(--max);height:calc(var(--u)*900);margin-inline:auto}
+.plate{position:absolute;top:0;left:calc(50% - var(--u) * 720 - var(--sh));width:calc(var(--u) * 1440);height:calc(var(--u) * 900)}
+.rock{position:absolute;width:calc(var(--u)*915.840);height:auto;left:calc(var(--u)*262.610);top:calc(var(--u)*-169.040)}
+.signs{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;color:var(--signal)}
+.vern{color:var(--mint)}
+
+.ln{fill:none;stroke:currentColor;stroke-width:1.15}
+.ln *,.ln{vector-effect:non-scaling-stroke}
+.fr{stroke-opacity:.42;stroke-width:1}
+.so{fill:currentColor}
+.tk{fill:none;stroke:currentColor;shape-rendering:crispEdges}
+.dt{fill:none;stroke:currentColor;stroke-linecap:round}
+.hl{fill:none;stroke:currentColor;stroke-width:1;stroke-opacity:.42;vector-effect:non-scaling-stroke;shape-rendering:crispEdges}
+.pl{fill:currentColor;shape-rendering:crispEdges}
+
+/* ---------- Content ---------- */
+.sheet{width:100%;max-width:var(--max);margin-inline:auto;padding-top:var(--gap)}
+.type{position:relative;z-index:2;margin-left:var(--text);margin-right:var(--pad);overflow-wrap:break-word;font-family:"Archivo Narrow","Arial Narrow",Arial,sans-serif}
+.type h2{max-width:19em;font-family:"Archivo Narrow","Arial Narrow",Arial,sans-serif;font-size:36px;line-height:42px;font-weight:500;letter-spacing:-.005em;text-wrap:balance}
+.type p{max-width:25em;font-size:18px;line-height:27px;letter-spacing:.005em;text-wrap:pretty}
+.type h2+p{margin-top:32px}
+.type p+p{margin-top:27px}
+.rows{margin-top:48px;border-bottom:1px solid var(--hair)}
+.rows li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 24px;padding:13px 0;border-top:1px solid var(--hair);font-size:17px;line-height:24px}
+.rows span{color:var(--mute);font:400 15px/24px "Archivo Narrow","Arial Narrow",Arial,sans-serif;letter-spacing:.01em}
+
+/* ---------- Footer ---------- */
+.foot{position:relative;z-index:2;width:100%;max-width:var(--max);margin:var(--gap) auto 0;padding:0 var(--pad) 40px;overflow-x:clip}
+.foot div{display:grid;grid-template-columns:105px 1fr;align-items:start;padding-top:24px;border-top:1px solid var(--hair);line-height:24px;color:var(--mute)}
+.foot p{grid-column:2;margin:0;white-space:nowrap}
+/* Glyph grid: 7x3 cells of 9px on a 12px pitch, always drawn 1:1 */
+.glyphs{grid-row:1/3;margin-top:7px;flex:none;width:81px;height:33px;fill:none;stroke:currentColor;stroke-width:1}
+.glyphs .b{fill:currentColor;stroke:none}
+.glyphs .c{shape-rendering:crispEdges}
+.foot a{text-decoration:none;transition:color .2s}
+.foot a:hover,.foot a:focus-visible{color:var(--bone)}
+
+/* ---------- 820 and below: same bare rail, over a deep frosted halftone veil ----------
+   Menu text starts on the page margin (20px) and the dot hangs outside it, which leaves 22px between
+   the longest name and the text column. The last row ends at 450px.
+   The veil is a half-ellipse on the left edge, centred on the menu: dense behind every name, gone at
+   210px, with a subtle 4px halftone dot screen so links stay crisp even over bright rock facets.
+   Only the rock passes under it. Signs, text and footer lines are painted above, so no word is dimmed. */
+@media (max-width:820px){
+  :root{--pad:20px;--text:120px;--gap:96px}
+  .menu{--groups:20px;--name:#A4A49F;top:24px;left:9px;width:90px;line-height:24px}
+  .signs,.type{z-index:9}
+  .foot{z-index:auto}
+  .foot p{position:relative;z-index:9}
+  .veil{
+    display:block;position:fixed;top:0;left:0;z-index:9;width:210px;height:660px;max-width:100%;pointer-events:none;
+    background-color:rgb(14 14 13/.92);
+    background-image:radial-gradient(circle,rgb(8 8 7/.7) 1px,transparent 1.15px);
+    background-size:4px 4px;
+    --fade:radial-gradient(ellipse 210px 460px at 0 200px,#000 48%,rgb(0 0 0/.94) 55%,rgb(0 0 0/.76) 64%,rgb(0 0 0/.46) 76%,rgb(0 0 0/.16) 89%,transparent);
+    -webkit-mask-image:var(--fade);mask-image:var(--fade)}
+  .skip{left:120px}
+  .type h2{font-size:28px;line-height:34px}
+  .type p{font-size:17px;line-height:26px;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 4}
+  .type p+p{margin-top:26px}
+  .foot{padding-bottom:28px}
+  .foot div{grid-template-columns:100px 1fr}
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    .veil{background-color:rgb(14 14 13/.80);-webkit-backdrop-filter:blur(20px) brightness(.26);backdrop-filter:blur(20px) brightness(.26)}
+  }
+}
+/* Phones: one of the hero's small crosses falls exactly under the menu. Leave that one out. */
+@media (max-width:430px){.signs{clip-path:polygon(41.7% 0,100% 0,100% 100%,0 100%,0 55.6%,41.7% 55.6%)}}
+/* Short windows: tighter rows. Very short ones: the menu scrolls, so no row is out of reach. */
+@media (max-width:820px) and (max-height:639px),(max-height:440px){
+  .menu{--groups:12px;top:24px;line-height:20px}
+}
+@media (max-height:369px){.menu{top:0;bottom:0;padding:24px 0;overflow-y:auto;scrollbar-width:none}}
+@media (max-width:820px) and (prefers-reduced-transparency:reduce){
+  .veil{background:var(--ground);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- Imprint ----------
+   Underprint below the hero. z-index -1 inside an isolated body: above the ground, beneath plates,
+   grain and type. Static, no script. --macro / --micro are the only two ink settings. */
+body{isolation:isolate}
+:root{--macro:.05;--micro:.055;--hero:max(100vh,calc(var(--u) * 900))}
+@supports (height:100svh){:root{--hero:max(100svh,calc(var(--u) * 900))}}
+.imprint{pointer-events:none;-webkit-user-select:none;user-select:none;color:var(--bone)}
+.f{position:absolute;display:block;top:calc(var(--y) * 1px);width:calc(var(--w) * 1px);height:calc(var(--h) * 1px);opacity:var(--macro)}
+.f.s{opacity:var(--micro)}
+/* One layer from hero to page end, clipped to whatever height the page has. The two fades are
+   ground-coloured gradients over the layer, cheaper than masking something this tall. */
+.imprint{position:absolute;z-index:-1;top:var(--hero);right:0;bottom:0;left:0;overflow:hidden;overflow:clip}
+.imprint::before,.imprint::after{content:"";position:absolute;z-index:1;right:0;left:0}
+.imprint::before{top:0;height:360px;background:linear-gradient(var(--ground),rgb(20 20 19/.72) 34%,rgb(20 20 19/0))}
+.imprint::after{bottom:0;height:300px;background:linear-gradient(rgb(20 20 19/0),var(--ground) 72%)}
+/* Two margins. Past 1440 each column drifts outward with the window (--e is the spare width per side). */
+.f{--e:max(0px,(100% - 1440px) / 2)}
+.l{left:calc(50% + (var(--x) - 720) * 1px - var(--e) * .5)}
+.r{left:calc(50% + (var(--x) - 720) * 1px + var(--e) * .3)}
+@media (max-width:820px){
+  :root{--macro:.04;--micro:.045}
+  .l{left:auto;right:calc(var(--w) * -.42px)}
+  .r,.t{display:none}
+}
+.ia,.ib,.ic,.ie{fill:none;stroke:currentColor;stroke-width:1.1;vector-effect:non-scaling-stroke}
+.ib{stroke-width:1;stroke-opacity:.5}
+.ic{stroke-opacity:.8;stroke-dasharray:5 4}
+.ie{stroke-width:1.7}
+.if{fill:currentColor}
+.ig{fill:currentColor;fill-opacity:.16}
+.id{fill:none;stroke:currentColor;stroke-linecap:round}
+.ik{fill:none;stroke:currentColor;shape-rendering:crispEdges}
+.ix{shape-rendering:crispEdges}
+.it{fill:currentColor;font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+@media print,(forced-colors:active),(prefers-contrast:more){.imprint{display:none}}
+
+/* ==================================================================
+   Everything above is shared with the home page: prototype/build-prototype.py copies it into index.html.
+   Everything below is for pages without the hero.
+   ==================================================================
+
+   Sizes      18/27 text, 36/42 h2 (locked), 72/76 h1: each step doubles.
+              24/32 lede and quotation. 13/20 menu lines. 14 to 17 notes, labels and rows.
+   Widths     two only: the 25em text measure, and the full column (778px at 1440) for
+              code, tables, specifications and the index. 80 characters of code fit it. */
+
+/* ---------- Imprint without the hero ----------
+   The layer starts --quiet below the menu's first line and fades in over the next 360px, so the
+   title stands on plain ground. --from opens each kind of page on a different pair of motifs. */
+:root{--top:calc(var(--vy) + 44px);--surface:#1A1A19;--soft:#A4A49F}
+body:not(.p-home){--hero:calc(var(--top) + 356px)}
+.f{top:calc((var(--y) - var(--from,0)) * 1px)}
+.p-note{--from:3400}
+.p-index{--from:1050}
+
+/* ---------- Page and title ---------- */
+main:focus{outline:none}
+.page{width:100%;max-width:var(--max);margin-inline:auto;padding-top:var(--top)}
+.type .mark{display:flex;justify-content:space-between;max-width:none;font-size:13px;line-height:20px;font-weight:500;letter-spacing:.01em;color:var(--rest)}
+.mark a{text-decoration:none;transition:color .2s}
+.mark a:hover,.mark a:focus-visible{color:var(--bone)}
+.type h1{max-width:10.5em;margin:88px 0 0 -.035em;font-size:72px;line-height:76px;font-weight:500;letter-spacing:-.015em;text-wrap:balance}
+.type .lede{max-width:22em;margin-top:28px;font-size:24px;line-height:32px;letter-spacing:0;text-wrap:balance}
+
+/* ---------- Specification (project) and date line (note) ---------- */
+.spec{margin-top:56px;border-bottom:1px solid var(--hair);font-size:17px;line-height:24px}
+.spec div{display:grid;grid-template-columns:160px minmax(0,1fr);gap:0 24px;align-items:baseline;padding:8px 0;border-top:1px solid var(--hair)}
+.spec dt{color:var(--mute);font-size:15px;letter-spacing:.01em}
+.line{display:flex;flex-wrap:wrap;gap:0 40px;margin-top:56px;padding:8px 0;border:solid var(--hair);border-width:1px 0;font-size:15px;line-height:24px;letter-spacing:.01em;color:var(--soft);font-variant-numeric:tabular-nums}
+
+/* ---------- Links in text ---------- */
+.prose a,.spec a,.line a,.index a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:#6E6E69;transition:text-decoration-color .2s}
+.prose a:hover,.spec a:hover,.line a:hover,.index a:hover,.prose a:focus-visible,.index a:focus-visible{text-decoration-color:currentColor}
+.line a{color:var(--bone)}
+
+/* ---------- Prose ---------- */
+.page .prose{margin-top:108px}
+.prose section+section,.prose p+section{margin-top:108px}
+.p-home .prose section+section{margin-top:var(--gap)}
+.type h3{max-width:25em;margin-top:54px;font-size:18px;line-height:27px;font-weight:700;letter-spacing:.005em}
+.type h2+h3{margin-top:32px}
+.type h3+p{margin-top:0}
+.prose ul,.prose ol{max-width:25em;margin:27px 0;font-size:18px;line-height:27px;letter-spacing:.005em}
+.prose ol{list-style:none;counter-reset:n}
+.prose li{position:relative;padding-left:27px}
+.prose li::before{content:"–";position:absolute;left:0;color:var(--mute)}
+.prose ol>li{counter-increment:n}
+.prose ol>li::before{content:counter(n);font-variant-numeric:tabular-nums}
+.prose blockquote{margin:40px 0 40px 27px}
+.prose blockquote p{max-width:17.6em;font-size:24px;line-height:32px;font-style:italic;letter-spacing:0;text-wrap:balance}
+.prose figure{margin:40px 0}
+.prose img{max-width:100%;height:auto}
+.prose figcaption{max-width:32em;margin-top:12px;font-size:14px;line-height:20px;color:var(--soft)}
+.prose :is(pre,.frame,blockquote,ul,ol,figure)+p{margin-top:0}
+
+/* ---------- Code: one colour, told apart by weight and tone ---------- */
+code{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:.86em;letter-spacing:0;font-variant-ligatures:none}
+:is(p,li,dd,td,.side)>code{padding:1px 4px;line-height:0;background:#1F1F1D;-webkit-hyphens:none;hyphens:none;overflow-wrap:anywhere}
+pre{clear:right;margin:40px 0;padding:18px 20px 19px;overflow-x:auto;border:1px solid #2A2A28;background:var(--surface);color:#D2D2CD;font-size:14px;line-height:21px;tab-size:4;-webkit-hyphens:none;hyphens:none;scrollbar-width:thin;scrollbar-color:#444441 transparent}
+pre code{display:block;width:max-content;font-size:inherit}
+.tok-keyword,.tok-type,.tok-directive{color:var(--bone);font-weight:600}
+.tok-string,.tok-number{color:var(--bone)}
+.tok-operator{color:#B4B4AE}
+.tok-comment{color:#94948F;font-style:italic}
+
+/* ---------- Tables ---------- */
+.frame{clear:right;margin:40px 0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#444441 transparent}
+.frame table{min-width:min(100%,450px);border-collapse:collapse;border-bottom:1px solid var(--hair);font-size:15px;line-height:24px;font-variant-numeric:tabular-nums}
+.frame :is(th,td){padding:6px 24px 6px 0;border-top:1px solid var(--hair);vertical-align:baseline}
+.frame :is(th,td):last-child{padding-right:0}
+.frame :is(th,td):not([align]){text-align:left}
+.frame th{font-weight:400;color:var(--mute)}
+
+/* ---------- Notes ----------
+   Wide: in the right margin, level with their number. Narrower: the number opens the note under
+   its line. A checkbox does the work, so there is no script and the keyboard reaches it. */
+.note label{margin-left:1px;font-size:.72em;line-height:0;font-weight:500;vertical-align:.45em;font-variant-numeric:tabular-nums}
+.side{font-size:14px;line-height:20px;letter-spacing:.01em;color:var(--soft);text-wrap:pretty;-webkit-hyphens:manual;hyphens:manual}
+.side b{margin-right:4px;font-weight:500;color:var(--bone)}
+@media (min-width:1264px){
+  .note{--side:min(264px,calc(50vw - 440px))}
+  .note input{display:none}
+  .side{float:right;clear:right;width:var(--side);margin:4px calc(-40px - var(--side)) 20px 0}
+}
+@media (max-width:1263.98px){
+  .note input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  .note label{padding:12px 9px;margin:0 -8px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#6E6E69}
+  .note input:focus-visible+label{outline:1px solid var(--signal);outline-offset:-4px}
+  .side{display:none}
+  .note input:checked~.side{display:block;margin:8px 0 12px;padding:8px 0;border:solid var(--hair);border-width:1px 0}
+}
+
+/* ---------- Previous and next ---------- */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin-top:var(--gap);padding-top:16px;border-top:1px solid var(--hair)}
+.pair a{font-size:36px;line-height:42px;font-weight:500;letter-spacing:-.005em;text-decoration:none;text-wrap:balance}
+.pair span{display:block;margin-bottom:6px;font-size:13px;line-height:20px;letter-spacing:.01em;color:var(--rest);transition:color .2s}
+.pair a:is(:hover,:focus-visible) span{color:var(--bone)}
+.pair:has(a:only-child){grid-template-columns:1fr}
+
+/* ---------- Index ----------
+   Titles keep the text edge. Years hang to its left, and only a year's first line reaches out to them. */
+.index{margin-top:72px}
+.index section{position:relative}
+.index section+section{margin-top:54px}
+.index section::before{content:"";position:absolute;top:0;left:-96px;width:96px;height:1px;background:var(--hair)}
+.type.index h2{position:absolute;top:12px;left:-96px;font-size:18px;line-height:27px;letter-spacing:.005em;font-variant-numeric:tabular-nums}
+.index li{display:grid;grid-template-columns:minmax(0,1fr) 224px 32px;gap:0 24px;align-items:baseline;padding:11px 0;border-top:1px solid var(--hair);font-size:18px;line-height:27px;letter-spacing:.005em}
+.index li>:first-child{justify-self:start}
+.index li a{text-decoration-color:transparent}
+.index li a:is(:hover,:focus-visible){text-decoration-color:currentColor}
+.index .kind{color:var(--mute);font-size:15px;letter-spacing:.01em}
+.index .pdf{justify-self:end;font-size:13px;font-weight:500;letter-spacing:.01em;color:var(--rest)}
+.index .pdf:hover{color:var(--bone)}
+
+/* ---------- 820 and below ----------
+   The rail and veil are the locked ones. */
+@media (max-width:820px){
+  :root{--top:24px}
+  .type .mark{line-height:24px}
+  .type h1{margin-top:56px;font-size:40px;line-height:44px;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:12 5 5}
+  .type .lede{margin-top:20px;font-size:20px;line-height:28px;-webkit-hyphens:manual;hyphens:manual}
+  .spec,.line{margin-top:40px}
+  .spec div{grid-template-columns:84px minmax(0,1fr);gap:0 12px}
+  .spec{font-size:16px}
+  .page .prose,.prose section+section,.prose p+section{margin-top:72px}
+  .type h3,.prose ul,.prose ol{font-size:17px;line-height:26px}
+  .prose li{padding-left:20px}
+  .prose blockquote{margin-left:0}
+  .prose blockquote p{font-size:20px;line-height:28px}
+  /* Code and tables run off the right edge of the screen and scroll sideways */
+  pre,.frame{margin-right:calc(var(--pad) * -1)}
+  pre{padding:14px 16px 15px;border-right:0;font-size:12.5px;line-height:19px}
+  .frame :is(th,td){padding-right:16px}
+  .pair{grid-template-columns:1fr;gap:24px}
+  .pair a{font-size:28px;line-height:34px}
+  .index{margin-top:56px}
+  .index section::before{content:none}
+  .type.index h2{position:static;padding-bottom:8px;font-size:17px;line-height:26px}
+  .index li{grid-template-columns:minmax(0,1fr) auto;gap:0 16px;font-size:17px;line-height:24px}
+  .index .kind{grid-row:2;grid-column:1/-1;line-height:22px}
+  .index .pdf{grid-row:1;grid-column:2}
+}
+@media (max-height:440px){:root{--top:24px}}
+
+/* ---------- Stealth pages ----------
+   One sheet: plate, name and footer share the first screen, so there is nothing to scroll to.
+   The plate is 97 by 73 cells of 8px, drawn 1:1 from 845px high. The name is its caption.
+   --cap   from the menu's top to the plate's box: its first row of marks starts level with the capitals of SOFTWARE
+   260px   everything on the sheet except the plate */
+.p-stealth{--cap:5px;--fig:min(776px,max(480px,calc((100vh - 260px) * 97 / 73)));display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
+@supports (height:100svh){.p-stealth{--fig:min(776px,max(480px,calc((100svh - 260px) * 97 / 73)))}}
+.p-stealth main{flex:1 0 auto;width:100%}
+.p-stealth .foot{flex:none;margin-top:0}
+.p-stealth .page{padding-top:calc(var(--top) + var(--cap))}
+.figure{display:block;width:100%;max-width:var(--fig);height:auto}
+.ink{fill:none;stroke:#C8C8C6}
+.ink .rest{stroke:#3A3A37;stroke-width:1.5;stroke-linecap:round}
+.touch{fill:none;stroke:var(--signal);stroke-width:1;vector-effect:non-scaling-stroke}
+/* The optional sentence starts at the plate's half width, on the name's baseline */
+.caption{display:grid;grid-template-columns:calc(min(100%,var(--fig)) / 2) minmax(0,1fr);align-items:first baseline;margin-top:28px;padding-bottom:28px}
+.p-stealth .type h1{max-width:none;margin:0;font-size:36px;line-height:42px;letter-spacing:-.005em;white-space:nowrap;-webkit-hyphens:none;hyphens:none}
+@media (max-width:1180px){.caption{display:block}.caption p{margin-top:8px}}
+/* The plate is an image, so it lies under the grain; its words stay above it */
+@media (min-width:821px){
+  .p-stealth .type{z-index:auto}
+  .caption{position:relative;z-index:2}
+}
+@media (max-width:820px){
+  .p-stealth{--cap:7px}
+  .caption{margin-top:24px}
+  .p-stealth .type h1{font-size:28px;line-height:34px}
+}
+@media (max-width:820px) and (max-height:639px),(max-height:440px){.p-stealth{--cap:5px}}
+/* Phones: 6px cells, 5px on short ones. The plate runs off the right edge, as code and tables do,
+   and slides until its cross (--fx, a fraction of the width) stands at 62% of the visible part. */
+@media (max-width:600px){
+  .p-stealth{--fw:582px;--see:calc(100vw - var(--text))}
+  .p-stealth .type{margin-right:0}
+  .window{overflow:hidden;overflow:clip}
+  .figure{--slide:clamp(var(--see) - var(--fw),var(--see) * .62 - var(--fw) * var(--fx),0px);width:var(--fw);max-width:none;margin-left:var(--slide)}
+  .caption{padding-right:var(--pad)}
+  @supports (width:round(1.5px,1px)){.figure{margin-left:round(var(--slide),1px)}}
+}
+@media (max-width:600px) and (max-height:703px){.p-stealth{--fw:485px}}
+</style>
+</head>
+<body class="p-stealth">
+<header class="rail">
+  <a class="skip" href="#content">Skip to content</a>
+  <div class="veil" aria-hidden="true"></div>
+  <nav class="menu" aria-label="Primary">
+    <p id="m-software">SOFTWARE</p>
+    <ul aria-labelledby="m-software">
+      <li><a href="crayfish.html">Crayfish</a></li>
+      <li><a href="minigun.html">Minigun</a></li>
+      <li><a href="booterm.html">Booterm</a></li>
+      <li><a href="carnet.html" aria-current="page">Carnet</a></li>
+      <li><a href="bonsai.html">Bonsai</a></li>
+    </ul>
+    <p id="m-hardware">HARDWARE</p>
+    <ul aria-labelledby="m-hardware">
+      <li><a href="maestro.html">Maestro</a></li>
+      <li><a href="nibble.html">Nibble</a></li>
+    </ul>
+    <p id="m-games">GAMES</p>
+    <ul aria-labelledby="m-games">
+      <li><a href="shogun-redux.html">Shogun:Redux</a></li>
+      <li><a href="hothotdog.html">HOTHOTDOG</a></li>
+      <li><a href="estran.html">Estran</a></li>
+    </ul>
+    <ul>
+      <li><a href="mailto:info@int13labs.com">Contact</a></li>
+      <li><a href="#">RSS</a></li>
+    </ul>
+  </nav>
+</header>
+<main id="content" tabindex="-1">
+  <div class="page"><div class="type">
+    <div class="window" style="--fx:0.634"><svg class="figure" viewBox="0 0 776 584" width="776" height="584" aria-hidden="true" focusable="false"><g class="ink"><path class="rest" stroke-dasharray=".01 7.99" d="M4 4h56.02M76 4h48.02M140 4h16.02M172 4h16.02M204 4h.02M220 4h.02M236 4h.02M252 4h.02M268 4h.02M284 4h.02M300 4h.02M316 4h.02M332 4h.02M348 4h.02M364 4h.02M380 4h.02M396 4h.02M412 4h.02M428 4h.02M444 4h.02M476 4h.02M588 4h.02M604 4h.02M716 4h16.02M748 4h16.02M4 12h320.02M340 12h16.02M372 12h.02M388 12h.02M404 12h.02M420 12h.02M436 12h.02M452 12h.02M468 12h.02M484 12h.02M500 12h.02M516 12h.02M532 12h.02M564 12h.02M580 12h.02M596 12h.02M612 12h.02M628 12h.02M644 12h.02M660 12h.02M676 12h.02M692 12h.02M724 12h48.02M4 20h136.02M156 20h16.02M188 20h16.02M220 20h16.02M252 20h.02M268 20h.02M284 20h.02M300 20h.02M316 20h.02M332 20h.02M348 20h.02M364 20h.02M380 20h.02M396 20h.02M412 20h.02M428 20h.02M444 20h.02M460 20h.02M492 20h.02M588 20h.02M604 20h.02M620 20h.02M636 20h.02M652 20h.02M684 20h.02M748 20h24.02M4 28h336.02M356 28h16.02M388 28h.02M404 28h.02M420 28h.02M436 28h.02M452 28h.02M468 28h.02M484 28h.02M500 28h.02M516 28h.02M532 28h.02M548 28h.02M580 28h48.02M644 28h.02M660 28h.02M676 28h.02M692 28h.02M708 28h.02M724 28h.02M740 28h.02M772 28h.02M4 36h88.02M108 36h16.02M140 36h16.02M172 36h16.02M204 36h16.02M236 36h.02M252 36h.02M268 36h.02M284 36h.02M300 36h.02M316 36h.02M332 36h.02M348 36h.02M364 36h.02M380 36h.02M396 36h.02M412 36h.02M444 36h.02M476 36h.02M572 36h.02M588 36h.02M604 36h.02M620 36h.02M636 36h.02M652 36h.02M668 36h.02M684 36h.02M700 36h.02M4 44h288.02M308 44h16.02M340 44h16.02M372 44h.02M388 44h.02M404 44h.02M420 44h.02M436 44h.02M452 44h.02M468 44h.02M484 44h.02M500 44h.02M516 44h.02M532 44h.02M564 44h112.02M692 44h.02M708 44h.02M724 44h.02M740 44h.02M756 44h.02M772 44h.02M4 52h168.02M188 52h16.02M220 52h16.02M252 52h.02M268 52h.02M284 52h.02M300 52h.02M316 52h.02M332 52h.02M348 52h.02M364 52h.02M380 52h.02M396 52h.02M412 52h.02M428 52h.02M460 52h.02M492 52h.02M572 52h48.02M636 52h16.02M668 52h.02M684 52h.02M700 52h.02M716 52h.02M732 52h.02M748 52h.02M4 60h304.02M324 60h16.02M356 60h16.02M388 60h.02M404 60h.02M420 60h.02M436 60h.02M452 60h.02M468 60h.02M484 60h.02M500 60h.02M516 60h.02M532 60h.02M548 60h.02M580 60h.02M596 60h128.02M740 60h.02M756 60h.02M772 60h.02M4 68h56.02M76 68h16.02M108 68h16.02M140 68h16.02M172 68h16.02M204 68h.02M220 68h.02M236 68h.02M252 68h.02M268 68h.02M284 68h.02M300 68h.02M316 68h.02M332 68h.02M348 68h.02M364 68h.02M380 68h.02M396 68h.02M412 68h.02M444 68h.02M612 68h24.02M652 68h16.02M684 68h.02M700 68h.02M716 68h.02M732 68h.02M748 68h.02M764 68h.02M4 76h256.02M276 76h16.02M308 76h16.02M340 76h.02M356 76h.02M372 76h.02M388 76h.02M404 76h.02M420 76h.02M436 76h.02M452 76h.02M468 76h.02M484 76h.02M500 76h.02M532 76h.02M564 76h.02M580 76h.02M596 76h.02M636 76h104.02M756 76h16.02M4 84h136.02M156 84h16.02M188 84h16.02M220 84h16.02M252 84h.02M268 84h.02M284 84h.02M300 84h.02M316 84h.02M332 84h.02M348 84h.02M364 84h.02M380 84h.02M396 84h.02M412 84h.02M428 84h.02M460 84h.02M556 84h.02M588 84h.02M660 84h56.02M732 84h.02M748 84h.02M764 84h.02M4 92h304.02M324 92h16.02M356 92h16.02M388 92h.02M404 92h.02M420 92h.02M436 92h.02M452 92h.02M468 92h.02M484 92h.02M500 92h.02M516 92h.02M548 92h16.02M580 92h.02M596 92h.02M612 92h.02M628 92h.02M644 92h.02M676 92h96.02M4 100h88.02M108 100h16.02M140 100h16.02M172 100h.02M188 100h.02M204 100h.02M220 100h.02M236 100h.02M252 100h.02M268 100h.02M284 100h.02M300 100h.02M316 100h.02M332 100h.02M348 100h.02M364 100h.02M380 100h.02M396 100h.02M412 100h.02M444 100h.02M556 100h.02M572 100h.02M588 100h.02M604 100h.02M700 100h32.02M748 100h16.02M4 108h288.02M308 108h16.02M340 108h.02M356 108h.02M372 108h.02M388 108h.02M404 108h.02M420 108h.02M436 108h.02M452 108h.02M468 108h.02M484 108h.02M500 108h.02M532 108h16.02M564 108h16.02M596 108h.02M612 108h.02M628 108h.02M644 108h.02M660 108h.02M692 108h.02M724 108h48.02M44 116h64.02M124 116h16.02M156 116h16.02M188 116h16.02M220 116h.02M236 116h.02M252 116h.02M268 116h.02M284 116h.02M300 116h.02M316 116h.02M332 116h.02M348 116h.02M364 116h.02M380 116h.02M396 116h.02M412 116h.02M428 116h.02M460 116h.02M540 116h16.02M572 116h.02M588 116h.02M604 116h.02M620 116h.02M636 116h.02M652 116h.02M740 116h32.02M4 124h.02M20 124h.02M36 124h.02M52 124h.02M68 124h240.02M324 124h16.02M356 124h.02M372 124h.02M388 124h.02M404 124h.02M420 124h.02M436 124h.02M452 124h.02M468 124h.02M484 124h.02M500 124h.02M516 124h.02M540 124h88.02M644 124h16.02M676 124h.02M692 124h.02M708 124h.02M724 124h.02M740 124h.02M764 124h8.02M92 132h.02M116 132h8.02M140 132h.02M156 132h.02M172 132h.02M188 132h.02M204 132h.02M220 132h.02M236 132h.02M252 132h.02M268 132h.02M284 132h.02M300 132h.02M316 132h.02M332 132h.02M348 132h.02M364 132h.02M380 132h.02M412 132h.02M532 132h8.02M556 132h16.02M588 132h.02M604 132h.02M620 132h.02M636 132h.02M652 132h.02M668 132h.02M684 132h.02M700 132h.02M20 140h.02M36 140h.02M52 140h.02M68 140h.02M84 140h.02M100 140h.02M116 140h.02M132 140h.02M148 140h112.02M276 140h16.02M308 140h16.02M340 140h.02M356 140h.02M372 140h.02M388 140h.02M404 140h.02M420 140h.02M436 140h.02M452 140h.02M468 140h.02M484 140h.02M500 140h.02M548 140h96.02M660 140h16.02M692 140h.02M708 140h.02M724 140h.02M740 140h.02M756 140h.02M76 148h.02M108 148h.02M124 148h.02M140 148h.02M156 148h.02M172 148h.02M188 148h.02M204 148h.02M220 148h.02M236 148h.02M252 148h.02M268 148h.02M284 148h.02M300 148h.02M316 148h.02M332 148h.02M348 148h.02M364 148h.02M380 148h.02M396 148h.02M428 148h.02M564 148h56.02M636 148h.02M652 148h.02M668 148h.02M684 148h.02M700 148h.02M716 148h.02M732 148h.02M748 148h.02M4 156h.02M36 156h.02M52 156h.02M68 156h.02M84 156h.02M100 156h.02M116 156h.02M132 156h.02M148 156h.02M164 156h16.02M196 156h80.02M292 156h16.02M324 156h.02M340 156h.02M356 156h.02M372 156h.02M388 156h.02M404 156h.02M420 156h.02M436 156h.02M452 156h.02M468 156h.02M484 156h.02M500 156h.02M516 156h.02M532 156h.02M548 156h.02M588 156h136.02M740 156h.02M756 156h.02M772 156h.02M124 164h.02M156 164h.02M172 164h.02M188 164h.02M204 164h.02M220 164h.02M236 164h.02M252 164h.02M268 164h.02M284 164h.02M300 164h.02M316 164h.02M332 164h.02M348 164h.02M364 164h.02M380 164h.02M412 164h.02M540 164h.02M612 164h24.02M652 164h16.02M684 164h.02M700 164h.02M716 164h.02M732 164h.02M748 164h.02M764 164h.02M4 172h.02M20 172h.02M52 172h.02M68 172h.02M84 172h.02M100 172h.02M116 172h.02M132 172h.02M148 172h.02M164 172h.02M180 172h.02M196 172h.02M212 172h16.02M244 172h48.02M308 172h.02M324 172h.02M340 172h.02M356 172h.02M372 172h.02M388 172h.02M404 172h.02M420 172h.02M436 172h.02M452 172h.02M468 172h.02M500 172h.02M516 172h.02M532 172h.02M548 172h.02M564 172h.02M580 172h.02M596 172h.02M628 172h112.02M756 172h.02M772 172h.02M4 180h8.02M108 180h.02M140 180h.02M156 180h.02M172 180h.02M188 180h.02M204 180h.02M220 180h.02M236 180h.02M252 180h.02M268 180h.02M284 180h.02M300 180h.02M316 180h.02M332 180h.02M348 180h.02M364 180h.02M380 180h.02M396 180h.02M428 180h.02M524 180h.02M540 180h.02M556 180h.02M588 180h.02M652 180h32.02M700 180h16.02M732 180h.02M748 180h.02M764 180h.02M4 188h16.02M36 188h.02M68 188h.02M84 188h.02M100 188h.02M116 188h.02M132 188h.02M148 188h.02M164 188h.02M180 188h.02M196 188h16.02M228 188h16.02M260 188h96.02M372 188h.02M388 188h.02M404 188h.02M420 188h.02M436 188h.02M452 188h.02M468 188h.02M484 188h.02M508 188h24.02M548 188h.02M564 188h.02M580 188h.02M596 188h.02M612 188h.02M628 188h.02M644 188h.02M676 188h96.02M12 196h24.02M156 196h.02M188 196h.02M204 196h.02M220 196h.02M236 196h.02M252 196h.02M268 196h.02M284 196h.02M300 196h.02M316 196h.02M332 196h.02M348 196h.02M364 196h16.02M508 196h.02M524 196h.02M540 196h.02M556 196h.02M572 196h.02M604 196h.02M692 196h8.02M716 196h16.02M748 196h16.02M4 204h40.02M84 204h.02M116 204h.02M132 204h.02M148 204h.02M164 204h.02M180 204h.02M196 204h.02M212 204h.02M228 204h.02M244 204h.02M260 204h.02M276 204h16.02M308 204h112.02M436 204h.02M468 204h.02M500 204h48.02M564 204h16.02M596 204h.02M612 204h.02M628 204h.02M644 204h.02M660 204h.02M692 204h.02M716 204h56.02M4 212h48.02M172 212h.02M188 212h.02M204 212h.02M220 212h.02M236 212h.02M252 212h.02M268 212h.02M284 212h.02M300 212h.02M316 212h.02M332 212h.02M348 212h16.02M380 212h16.02M412 212h40.02M508 212h16.02M540 212h16.02M572 212h.02M588 212h.02M604 212h.02M620 212h.02M636 212h.02M652 212h.02M740 212h32.02M4 220h56.02M100 220h.02M116 220h.02M132 220h.02M148 220h.02M164 220h.02M180 220h.02M196 220h.02M212 220h.02M228 220h.02M244 220h.02M260 220h16.02M292 220h184.02M508 220h120.02M644 220h.02M660 220h.02M676 220h.02M692 220h.02M708 220h.02M740 220h.02M756 220h16.02M12 228h16.02M44 228h32.02M220 228h.02M252 228h.02M268 228h.02M284 228h.02M300 228h.02M316 228h.02M332 228h.02M348 228h.02M364 228h.02M380 228h.02M396 228h16.02M428 228h16.02M460 228h16.02M508 228h.02M524 228h16.02M556 228h16.02M588 228h.02M604 228h.02M620 228h.02M636 228h.02M652 228h.02M668 228h.02M700 228h.02M4 236h80.02M116 236h.02M148 236h.02M164 236h.02M180 236h.02M196 236h.02M212 236h.02M228 236h.02M244 236h.02M260 236h.02M276 236h.02M292 236h.02M308 236h16.02M340 236h144.02M500 236h144.02M660 236h16.02M692 236h.02M708 236h.02M724 236h.02M740 236h.02M756 236h.02M4 244h88.02M204 244h.02M236 244h.02M252 244h.02M268 244h.02M284 244h.02M300 244h.02M316 244h.02M332 244h.02M348 244h.02M364 244h.02M380 244h16.02M412 244h16.02M444 244h32.02M492 244h.02M508 244h.02M524 244h.02M540 244h.02M556 244h.02M572 244h16.02M604 244h16.02M636 244h16.02M668 244h.02M684 244h.02M700 244h.02M716 244h.02M732 244h.02M748 244h.02M4 252h96.02M132 252h.02M148 252h.02M164 252h.02M180 252h.02M196 252h.02M212 252h.02M228 252h.02M244 252h.02M260 252h.02M276 252h.02M292 252h16.02M324 252h368.02M708 252h16.02M740 252h.02M756 252h.02M772 252h.02M12 260h16.02M44 260h16.02M76 260h40.02M252 260h.02M284 260h.02M300 260h.02M316 260h.02M332 260h.02M348 260h.02M364 260h.02M380 260h.02M396 260h.02M412 260h.02M428 260h.02M444 260h.02M460 260h16.02M492 260h.02M508 260h.02M524 260h.02M540 260h.02M556 260h.02M572 260h.02M588 260h.02M604 260h.02M620 260h.02M636 260h.02M652 260h.02M668 260h.02M684 260h.02M700 260h.02M716 260h.02M732 260h.02M748 260h.02M764 260h.02M4 268h120.02M180 268h.02M212 268h.02M228 268h.02M244 268h.02M260 268h.02M276 268h.02M292 268h.02M308 268h.02M324 268h.02M340 268h16.02M372 268h16.02M404 268h304.02M724 268h16.02M756 268h.02M772 268h.02M4 276h8.02M28 276h104.02M236 276h.02M268 276h.02M284 276h.02M300 276h.02M316 276h.02M332 276h.02M348 276h.02M364 276h.02M380 276h.02M396 276h.02M412 276h.02M428 276h.02M444 276h16.02M476 276h.02M492 276h.02M508 276h.02M524 276h.02M540 276h.02M556 276h.02M572 276h.02M588 276h.02M604 276h16.02M636 276h16.02M668 276h16.02M700 276h16.02M732 276h.02M748 276h.02M764 276h.02M4 284h136.02M164 284h.02M196 284h.02M212 284h.02M228 284h.02M244 284h.02M260 284h.02M276 284h.02M292 284h.02M308 284h.02M324 284h.02M340 284h.02M356 284h16.02M388 284h384.02M12 292h16.02M44 292h16.02M76 292h16.02M108 292h48.02M284 292h.02M316 292h.02M332 292h.02M348 292h.02M364 292h.02M380 292h.02M396 292h.02M412 292h.02M428 292h.02M444 292h.02M460 292h.02M476 292h.02M492 292h.02M508 292h.02M524 292h.02M540 292h.02M556 292h.02M572 292h.02M588 292h.02M604 292h.02M620 292h.02M636 292h.02M652 292h16.02M684 292h16.02M716 292h16.02M748 292h16.02M4 300h160.02M212 300h.02M244 300h.02M260 300h.02M276 300h.02M292 300h.02M308 300h.02M324 300h.02M340 300h.02M356 300h.02M372 300h.02M388 300h.02M404 300h16.02M436 300h336.02M4 308h8.02M28 308h16.02M60 308h112.02M268 308h.02M300 308h.02M316 308h.02M332 308h.02M348 308h.02M364 308h.02M380 308h.02M396 308h.02M412 308h.02M428 308h.02M444 308h.02M460 308h.02M476 308h.02M492 308h.02M508 308h16.02M540 308h.02M556 308h.02M572 308h16.02M604 308h16.02M636 308h16.02M668 308h16.02M700 308h48.02M764 308h8.02M4 316h176.02M196 316h.02M228 316h.02M244 316h.02M260 316h.02M276 316h.02M292 316h.02M308 316h.02M324 316h.02M340 316h.02M356 316h.02M372 316h.02M388 316h16.02M420 316h352.02M12 324h.02M28 324h.02M44 324h16.02M76 324h16.02M108 324h16.02M140 324h56.02M316 324h.02M348 324h.02M364 324h.02M380 324h.02M396 324h.02M412 324h.02M428 324h.02M444 324h.02M460 324h.02M476 324h.02M492 324h.02M508 324h.02M524 324h.02M540 324h.02M556 324h.02M572 324h.02M588 324h.02M604 324h.02M620 324h16.02M652 324h.02M668 324h.02M684 324h16.02M716 324h16.02M748 324h16.02M4 332h200.02M244 332h.02M276 332h.02M292 332h.02M308 332h.02M324 332h.02M340 332h.02M356 332h.02M372 332h.02M388 332h.02M404 332h.02M420 332h.02M436 332h336.02M12 340h.02M28 340h.02M44 340h.02M60 340h16.02M92 340h120.02M332 340h.02M364 340h.02M380 340h.02M396 340h.02M412 340h.02M428 340h.02M444 340h.02M460 340h.02M476 340h.02M492 340h.02M508 340h.02M524 340h.02M540 340h16.02M572 340h16.02M604 340h16.02M636 340h16.02M668 340h16.02M700 340h16.02M732 340h40.02M4 348h224.02M260 348h.02M292 348h.02M308 348h.02M324 348h.02M340 348h.02M356 348h.02M372 348h.02M388 348h.02M404 348h.02M420 348h352.02M12 356h.02M28 356h.02M44 356h.02M60 356h.02M76 356h16.02M108 356h16.02M140 356h16.02M172 356h64.02M348 356h.02M380 356h.02M396 356h.02M412 356h.02M428 356h.02M444 356h.02M460 356h.02M476 356h.02M492 356h.02M508 356h.02M524 356h.02M540 356h.02M556 356h.02M572 356h.02M588 356h16.02M620 356h16.02M652 356h16.02M684 356h16.02M716 356h16.02M748 356h16.02M4 364h.02M20 364h224.02M276 364h.02M308 364h.02M324 364h.02M340 364h.02M356 364h.02M372 364h.02M388 364h.02M404 364h.02M420 364h.02M436 364h336.02M12 372h.02M28 372h.02M44 372h.02M60 372h.02M76 372h.02M92 372h16.02M124 372h128.02M364 372h.02M396 372h.02M412 372h.02M428 372h.02M444 372h.02M460 372h.02M476 372h.02M492 372h.02M508 372h16.02M540 372h16.02M572 372h16.02M604 372h16.02M636 372h16.02M668 372h16.02M700 372h72.02M4 380h256.02M292 380h.02M324 380h.02M340 380h.02M356 380h.02M372 380h.02M388 380h.02M404 380h.02M420 380h352.02M12 388h.02M28 388h.02M44 388h.02M60 388h.02M76 388h.02M92 388h.02M108 388h.02M124 388h.02M140 388h.02M156 388h.02M172 388h16.02M204 388h72.02M412 388h.02M428 388h.02M444 388h.02M460 388h.02M476 388h.02M492 388h.02M508 388h.02M524 388h.02M540 388h.02M556 388h.02M572 388h.02M588 388h.02M604 388h.02M620 388h16.02M652 388h16.02M684 388h16.02M716 388h16.02M748 388h16.02M4 396h.02M20 396h.02M36 396h.02M52 396h16.02M84 396h200.02M308 396h.02M340 396h.02M356 396h.02M372 396h.02M388 396h.02M404 396h.02M420 396h352.02M12 404h.02M28 404h.02M44 404h.02M60 404h.02M76 404h.02M92 404h.02M108 404h.02M124 404h.02M140 404h.02M156 404h16.02M188 404h16.02M220 404h72.02M396 404h.02M428 404h.02M444 404h.02M460 404h.02M476 404h16.02M508 404h16.02M540 404h16.02M572 404h16.02M604 404h16.02M636 404h16.02M668 404h48.02M732 404h40.02M4 412h.02M20 412h.02M36 412h16.02M68 412h232.02M324 412h.02M356 412h.02M372 412h.02M388 412h.02M404 412h368.02M12 420h.02M28 420h.02M44 420h.02M60 420h.02M76 420h.02M92 420h.02M108 420h.02M124 420h.02M140 420h.02M156 420h.02M172 420h.02M188 420h.02M204 420h16.02M236 420h80.02M412 420h.02M428 420h.02M444 420h.02M460 420h.02M476 420h.02M492 420h.02M508 420h.02M524 420h16.02M556 420h.02M572 420h.02M588 420h16.02M620 420h16.02M652 420h16.02M684 420h16.02M716 420h16.02M748 420h16.02M4 428h.02M20 428h.02M36 428h.02M52 428h.02M68 428h.02M84 428h16.02M116 428h208.02M372 428h.02M388 428h.02M404 428h368.02M12 436h.02M28 436h.02M44 436h.02M60 436h.02M76 436h.02M92 436h.02M108 436h.02M124 436h.02M140 436h.02M156 436h.02M172 436h.02M188 436h16.02M220 436h112.02M412 436h.02M428 436h.02M444 436h16.02M476 436h16.02M508 436h16.02M540 436h16.02M572 436h16.02M604 436h16.02M636 436h136.02M4 444h.02M20 444h.02M36 444h.02M52 444h.02M68 444h16.02M100 444h256.02M388 444h.02M404 444h368.02M28 452h.02M44 452h.02M60 452h.02M76 452h.02M92 452h.02M108 452h.02M124 452h.02M140 452h.02M156 452h.02M172 452h.02M188 452h.02M204 452h.02M220 452h.02M236 452h16.02M268 452h16.02M300 452h16.02M332 452h24.02M396 452h.02M412 452h.02M428 452h.02M444 452h.02M460 452h.02M476 452h.02M492 452h.02M508 452h.02M524 452h.02M540 452h.02M556 452h16.02M588 452h16.02M620 452h16.02M652 452h16.02M684 452h16.02M716 452h16.02M748 452h16.02M4 460h.02M20 460h.02M36 460h.02M52 460h.02M68 460h.02M84 460h.02M100 460h.02M116 460h16.02M148 460h216.02M396 460h376.02M12 468h.02M44 468h.02M60 468h.02M76 468h.02M92 468h.02M108 468h.02M124 468h.02M140 468h.02M156 468h.02M172 468h.02M188 468h.02M204 468h.02M220 468h16.02M252 468h16.02M284 468h88.02M396 468h.02M412 468h16.02M444 468h.02M460 468h.02M476 468h16.02M508 468h16.02M540 468h16.02M572 468h16.02M604 468h16.02M636 468h16.02M668 468h104.02M4 476h.02M20 476h.02M36 476h.02M52 476h.02M68 476h.02M84 476h.02M100 476h16.02M132 476h16.02M164 476h608.02M28 484h.02M60 484h.02M76 484h.02M92 484h.02M108 484h.02M124 484h.02M140 484h.02M156 484h.02M172 484h.02M188 484h.02M204 484h.02M220 484h.02M236 484h.02M252 484h.02M268 484h16.02M300 484h16.02M332 484h16.02M364 484h16.02M396 484h.02M412 484h.02M428 484h.02M444 484h.02M460 484h.02M476 484h.02M492 484h.02M508 484h.02M524 484h16.02M556 484h16.02M588 484h16.02M620 484h16.02M652 484h16.02M684 484h16.02M716 484h16.02M748 484h24.02M4 492h.02M20 492h.02M36 492h.02M52 492h.02M68 492h.02M84 492h.02M100 492h.02M116 492h.02M132 492h.02M148 492h16.02M180 492h592.02M44 500h.02M76 500h.02M92 500h.02M108 500h.02M124 500h.02M140 500h.02M156 500h.02M172 500h.02M188 500h.02M204 500h.02M220 500h.02M236 500h.02M252 500h16.02M284 500h16.02M316 500h80.02M412 500h16.02M444 500h16.02M476 500h16.02M508 500h16.02M540 500h16.02M572 500h48.02M636 500h136.02M4 508h.02M20 508h.02M36 508h.02M52 508h.02M68 508h.02M84 508h.02M100 508h.02M116 508h.02M132 508h16.02M164 508h16.02M196 508h576.02M92 516h.02M124 516h.02M140 516h.02M156 516h.02M172 516h.02M188 516h.02M204 516h.02M220 516h.02M236 516h.02M252 516h.02M268 516h.02M284 516h.02M300 516h16.02M332 516h16.02M364 516h.02M380 516h.02M396 516h.02M412 516h.02M428 516h.02M444 516h.02M460 516h.02M476 516h.02M492 516h16.02M524 516h.02M540 516h.02M556 516h16.02M588 516h16.02M620 516h16.02M652 516h16.02M684 516h16.02M716 516h16.02M748 516h16.02M20 524h.02M36 524h.02M52 524h.02M68 524h.02M84 524h.02M100 524h.02M116 524h.02M132 524h.02M148 524h.02M164 524h.02M180 524h16.02M212 524h560.02M108 532h.02M124 532h.02M140 532h.02M156 532h.02M172 532h.02M188 532h.02M204 532h.02M220 532h.02M236 532h.02M252 532h.02M268 532h.02M284 532h16.02M316 532h16.02M348 532h16.02M380 532h.02M396 532h.02M412 532h16.02M444 532h16.02M476 532h16.02M508 532h16.02M540 532h16.02M572 532h16.02M604 532h168.02M4 540h.02M36 540h.02M52 540h.02M68 540h.02M84 540h.02M100 540h.02M116 540h.02M132 540h.02M148 540h.02M164 540h16.02M196 540h16.02M228 540h544.02M124 548h.02M156 548h.02M172 548h.02M188 548h.02M204 548h.02M220 548h.02M236 548h.02M252 548h.02M268 548h.02M284 548h.02M300 548h.02M316 548h.02M332 548h16.02M364 548h.02M380 548h.02M396 548h.02M412 548h.02M428 548h.02M444 548h.02M460 548h16.02M492 548h16.02M524 548h16.02M556 548h16.02M588 548h16.02M620 548h16.02M652 548h16.02M684 548h48.02M748 548h24.02M4 556h.02M52 556h.02M68 556h.02M84 556h.02M100 556h.02M116 556h.02M132 556h.02M148 556h.02M164 556h.02M180 556h.02M196 556h.02M212 556h16.02M244 556h16.02M276 556h496.02M4 564h16.02M140 564h.02M156 564h.02M172 564h.02M188 564h.02M204 564h.02M220 564h.02M236 564h.02M252 564h.02M268 564h.02M284 564h.02M300 564h.02M316 564h16.02M348 564h.02M364 564h.02M380 564h16.02M412 564h16.02M444 564h16.02M476 564h16.02M508 564h48.02M572 564h200.02M4 572h32.02M68 572h.02M84 572h.02M100 572h.02M116 572h.02M132 572h.02M148 572h.02M164 572h.02M180 572h.02M196 572h.02M212 572h.02M228 572h16.02M260 572h512.02M12 580h24.02M188 580h.02M220 580h.02M236 580h.02M252 580h.02M268 580h.02M284 580h.02M300 580h.02M316 580h.02M332 580h.02M348 580h.02M364 580h.02M380 580h.02M396 580h.02M412 580h.02M428 580h16.02M460 580h.02M476 580h.02M492 580h16.02M524 580h16.02M556 580h16.02M588 580h16.02M620 580h16.02M652 580h16.02M684 580h16.02M716 580h48.02"/><path stroke-width="5" stroke-dasharray="5 3" d="M66 4.5h5M130 4.5h5M162 4.5h5M194 4.5h5M210 4.5h5M226 4.5h5M242 4.5h5M258 4.5h5M274 4.5h5M290 4.5h5M306 4.5h5M322 4.5h5M338 4.5h5M354 4.5h5M370 4.5h5M386 4.5h5M402 4.5h5M418 4.5h5M434 4.5h5M450 4.5h21M482 4.5h101M594 4.5h5M610 4.5h101M738 4.5h5M770 4.5h5M330 12.5h5M362 12.5h5M378 12.5h5M394 12.5h5M410 12.5h5M426 12.5h5M442 12.5h5M458 12.5h5M474 12.5h5M490 12.5h5M506 12.5h5M522 12.5h5M538 12.5h21M570 12.5h5M586 12.5h5M602 12.5h5M618 12.5h5M634 12.5h5M650 12.5h5M666 12.5h5M682 12.5h5M698 12.5h21M146 20.5h5M178 20.5h5M210 20.5h5M242 20.5h5M258 20.5h5M274 20.5h5M290 20.5h5M306 20.5h5M322 20.5h5M338 20.5h5M354 20.5h5M370 20.5h5M386 20.5h5M402 20.5h5M418 20.5h5M434 20.5h5M450 20.5h5M466 20.5h21M498 20.5h85M594 20.5h5M610 20.5h5M626 20.5h5M642 20.5h5M658 20.5h21M690 20.5h53M346 28.5h5M378 28.5h5M394 28.5h5M410 28.5h5M426 28.5h5M442 28.5h5M458 28.5h5M474 28.5h5M490 28.5h5M506 28.5h5M522 28.5h5M538 28.5h5M554 28.5h21M634 28.5h5M650 28.5h5M666 28.5h5M682 28.5h5M698 28.5h5M714 28.5h5M730 28.5h5M746 28.5h21M98 36.5h5M130 36.5h5M162 36.5h5M194 36.5h5M226 36.5h5M242 36.5h5M258 36.5h5M274 36.5h5M290 36.5h5M306 36.5h5M322 36.5h5M338 36.5h5M354 36.5h5M370 36.5h5M386 36.5h5M402 36.5h5M418 36.5h21M450 36.5h21M482 36.5h85M578 36.5h5M594 36.5h5M610 36.5h5M626 36.5h5M642 36.5h5M658 36.5h5M674 36.5h5M690 36.5h5M706 36.5h69M298 44.5h5M330 44.5h5M362 44.5h5M378 44.5h5M394 44.5h5M410 44.5h5M426 44.5h5M442 44.5h5M458 44.5h5M474 44.5h5M490 44.5h5M506 44.5h5M522 44.5h5M538 44.5h21M682 44.5h5M698 44.5h5M714 44.5h5M730 44.5h5M746 44.5h5M762 44.5h5M178 52.5h5M210 52.5h5M242 52.5h5M258 52.5h5M274 52.5h5M290 52.5h5M306 52.5h5M322 52.5h5M338 52.5h5M354 52.5h5M370 52.5h5M386 52.5h5M402 52.5h5M418 52.5h5M434 52.5h21M466 52.5h21M498 52.5h69M626 52.5h5M658 52.5h5M674 52.5h5M690 52.5h5M706 52.5h5M722 52.5h5M738 52.5h5M754 52.5h21M314 60.5h5M346 60.5h5M378 60.5h5M394 60.5h5M410 60.5h5M426 60.5h5M442 60.5h5M458 60.5h5M474 60.5h5M490 60.5h5M506 60.5h5M522 60.5h5M538 60.5h5M554 60.5h21M586 60.5h5M730 60.5h5M746 60.5h5M762 60.5h5M66 68.5h5M98 68.5h5M130 68.5h5M162 68.5h5M194 68.5h5M210 68.5h5M226 68.5h5M242 68.5h5M258 68.5h5M274 68.5h5M290 68.5h5M306 68.5h5M322 68.5h5M338 68.5h5M354 68.5h5M370 68.5h5M386 68.5h5M402 68.5h5M418 68.5h21M450 68.5h157M642 68.5h5M674 68.5h5M690 68.5h5M706 68.5h5M722 68.5h5M738 68.5h5M754 68.5h5M770 68.5h5M266 76.5h5M298 76.5h5M330 76.5h5M346 76.5h5M362 76.5h5M378 76.5h5M394 76.5h5M410 76.5h5M426 76.5h5M442 76.5h5M458 76.5h5M474 76.5h5M490 76.5h5M506 76.5h21M538 76.5h21M570 76.5h5M586 76.5h5M602 76.5h29M746 76.5h5M146 84.5h5M178 84.5h5M210 84.5h5M242 84.5h5M258 84.5h5M274 84.5h5M290 84.5h5M306 84.5h5M322 84.5h5M338 84.5h5M354 84.5h5M370 84.5h5M386 84.5h5M402 84.5h5M418 84.5h5M434 84.5h21M466 84.5h85M562 84.5h21M594 84.5h61M722 84.5h5M738 84.5h5M754 84.5h5M770 84.5h5M314 92.5h5M346 92.5h5M378 92.5h5M394 92.5h5M410 92.5h5M426 92.5h5M442 92.5h5M458 92.5h5M474 92.5h5M490 92.5h5M506 92.5h5M522 92.5h21M570 92.5h5M586 92.5h5M602 92.5h5M618 92.5h5M634 92.5h5M650 92.5h21M98 100.5h5M130 100.5h5M162 100.5h5M178 100.5h5M194 100.5h5M210 100.5h5M226 100.5h5M242 100.5h5M258 100.5h5M274 100.5h5M290 100.5h5M306 100.5h5M322 100.5h5M338 100.5h5M354 100.5h5M370 100.5h5M386 100.5h5M402 100.5h5M418 100.5h21M450 100.5h101M562 100.5h5M578 100.5h5M594 100.5h5M610 100.5h85M738 100.5h5M770 100.5h5M298 108.5h5M330 108.5h5M346 108.5h5M362 108.5h5M378 108.5h5M394 108.5h5M410 108.5h5M426 108.5h5M442 108.5h5M458 108.5h5M474 108.5h5M490 108.5h5M506 108.5h21M554 108.5h5M586 108.5h5M602 108.5h5M618 108.5h5M634 108.5h5M650 108.5h5M666 108.5h21M698 108.5h21M2 116.5h37M114 116.5h5M146 116.5h5M178 116.5h5M210 116.5h5M226 116.5h5M242 116.5h5M258 116.5h5M274 116.5h5M290 116.5h5M306 116.5h5M322 116.5h5M338 116.5h5M354 116.5h5M370 116.5h5M386 116.5h5M402 116.5h5M418 116.5h5M434 116.5h21M466 116.5h69M562 116.5h5M578 116.5h5M594 116.5h5M610 116.5h5M626 116.5h5M642 116.5h5M658 116.5h77M10 124.5h5M26 124.5h5M42 124.5h5M58 124.5h5M314 124.5h5M346 124.5h5M362 124.5h5M378 124.5h5M394 124.5h5M410 124.5h5M426 124.5h5M442 124.5h5M458 124.5h5M474 124.5h5M490 124.5h5M506 124.5h5M522 124.5h13M634 124.5h5M666 124.5h5M682 124.5h5M698 124.5h5M714 124.5h5M730 124.5h5M746 124.5h13M2 132.5h85M98 132.5h13M130 132.5h5M146 132.5h5M162 132.5h5M178 132.5h5M194 132.5h5M210 132.5h5M226 132.5h5M242 132.5h5M258 132.5h5M274 132.5h5M290 132.5h5M306 132.5h5M322 132.5h5M338 132.5h5M354 132.5h5M370 132.5h5M386 132.5h21M418 132.5h109M546 132.5h5M578 132.5h5M594 132.5h5M610 132.5h5M626 132.5h5M642 132.5h5M658 132.5h5M674 132.5h5M690 132.5h5M706 132.5h69M2 140.5h13M26 140.5h5M42 140.5h5M58 140.5h5M74 140.5h5M90 140.5h5M106 140.5h5M122 140.5h5M138 140.5h5M266 140.5h5M298 140.5h5M330 140.5h5M346 140.5h5M362 140.5h5M378 140.5h5M394 140.5h5M410 140.5h5M426 140.5h5M442 140.5h5M458 140.5h5M474 140.5h5M490 140.5h5M506 140.5h37M650 140.5h5M682 140.5h5M698 140.5h5M714 140.5h5M730 140.5h5M746 140.5h5M762 140.5h13M2 148.5h69M82 148.5h21M114 148.5h5M130 148.5h5M146 148.5h5M162 148.5h5M178 148.5h5M194 148.5h5M210 148.5h5M226 148.5h5M242 148.5h5M258 148.5h5M274 148.5h5M290 148.5h5M306 148.5h5M322 148.5h5M338 148.5h5M354 148.5h5M370 148.5h5M386 148.5h5M402 148.5h21M434 148.5h125M626 148.5h5M642 148.5h5M658 148.5h5M674 148.5h5M690 148.5h5M706 148.5h5M722 148.5h5M738 148.5h5M754 148.5h21M10 156.5h21M42 156.5h5M58 156.5h5M74 156.5h5M90 156.5h5M106 156.5h5M122 156.5h5M138 156.5h5M154 156.5h5M186 156.5h5M282 156.5h5M314 156.5h5M330 156.5h5M346 156.5h5M362 156.5h5M378 156.5h5M394 156.5h5M410 156.5h5M426 156.5h5M442 156.5h5M458 156.5h5M474 156.5h5M490 156.5h5M506 156.5h5M522 156.5h5M538 156.5h5M554 156.5h29M730 156.5h5M746 156.5h5M762 156.5h5M2 164.5h117M130 164.5h21M162 164.5h5M178 164.5h5M194 164.5h5M210 164.5h5M226 164.5h5M242 164.5h5M258 164.5h5M274 164.5h5M290 164.5h5M306 164.5h5M322 164.5h5M338 164.5h5M354 164.5h5M370 164.5h5M386 164.5h21M418 164.5h117M546 164.5h61M642 164.5h5M674 164.5h5M690 164.5h5M706 164.5h5M722 164.5h5M738 164.5h5M754 164.5h5M770 164.5h5M10 172.5h5M26 172.5h21M58 172.5h5M74 172.5h5M90 172.5h5M106 172.5h5M122 172.5h5M138 172.5h5M154 172.5h5M170 172.5h5M186 172.5h5M202 172.5h5M234 172.5h5M298 172.5h5M314 172.5h5M330 172.5h5M346 172.5h5M362 172.5h5M378 172.5h5M394 172.5h5M410 172.5h5M426 172.5h5M442 172.5h5M458 172.5h5M474 172.5h21M506 172.5h5M522 172.5h5M538 172.5h5M554 172.5h5M570 172.5h5M586 172.5h5M602 172.5h21M746 172.5h5M762 172.5h5M18 180.5h85M114 180.5h21M146 180.5h5M162 180.5h5M178 180.5h5M194 180.5h5M210 180.5h5M226 180.5h5M242 180.5h5M258 180.5h5M274 180.5h5M290 180.5h5M306 180.5h5M322 180.5h5M338 180.5h5M354 180.5h5M370 180.5h5M386 180.5h5M402 180.5h21M434 180.5h85M530 180.5h5M546 180.5h5M562 180.5h21M594 180.5h53M690 180.5h5M722 180.5h5M738 180.5h5M754 180.5h5M770 180.5h5M26 188.5h5M42 188.5h21M74 188.5h5M90 188.5h5M106 188.5h5M122 188.5h5M138 188.5h5M154 188.5h5M170 188.5h5M186 188.5h5M218 188.5h5M250 188.5h5M362 188.5h5M378 188.5h5M394 188.5h5M410 188.5h5M426 188.5h5M442 188.5h5M458 188.5h5M474 188.5h5M490 188.5h13M538 188.5h5M554 188.5h5M570 188.5h5M586 188.5h5M602 188.5h5M618 188.5h5M634 188.5h5M650 188.5h21M2 196.5h5M42 196.5h109M162 196.5h21M194 196.5h5M210 196.5h5M226 196.5h5M242 196.5h5M258 196.5h5M274 196.5h5M290 196.5h5M306 196.5h5M322 196.5h5M338 196.5h5M354 196.5h5M386 196.5h117M514 196.5h5M530 196.5h5M546 196.5h5M562 196.5h5M578 196.5h21M610 196.5h77M706 196.5h5M738 196.5h5M770 196.5h5M50 204.5h29M90 204.5h21M122 204.5h5M138 204.5h5M154 204.5h5M170 204.5h5M186 204.5h5M202 204.5h5M218 204.5h5M234 204.5h5M250 204.5h5M266 204.5h5M298 204.5h5M426 204.5h5M442 204.5h21M474 204.5h21M554 204.5h5M586 204.5h5M602 204.5h5M618 204.5h5M634 204.5h5M650 204.5h5M666 204.5h21M698 204.5h13M58 212.5h109M178 212.5h5M194 212.5h5M210 212.5h5M226 212.5h5M242 212.5h5M258 212.5h5M274 212.5h5M290 212.5h5M306 212.5h5M322 212.5h5M338 212.5h5M370 212.5h5M402 212.5h5M458 212.5h21M530 212.5h5M562 212.5h5M578 212.5h5M594 212.5h5M610 212.5h5M626 212.5h5M642 212.5h5M658 212.5h77M66 220.5h29M106 220.5h5M122 220.5h5M138 220.5h5M154 220.5h5M170 220.5h5M186 220.5h5M202 220.5h5M218 220.5h5M234 220.5h5M250 220.5h5M282 220.5h5M634 220.5h5M650 220.5h5M666 220.5h5M682 220.5h5M698 220.5h5M714 220.5h21M746 220.5h5M2 228.5h5M34 228.5h5M82 228.5h133M226 228.5h21M258 228.5h5M274 228.5h5M290 228.5h5M306 228.5h5M322 228.5h5M338 228.5h5M354 228.5h5M370 228.5h5M386 228.5h5M418 228.5h5M450 228.5h5M514 228.5h5M546 228.5h5M578 228.5h5M594 228.5h5M610 228.5h5M626 228.5h5M642 228.5h5M658 228.5h5M674 228.5h21M706 228.5h69M90 236.5h21M122 236.5h21M154 236.5h5M170 236.5h5M186 236.5h5M202 236.5h5M218 236.5h5M234 236.5h5M250 236.5h5M266 236.5h5M282 236.5h5M298 236.5h5M330 236.5h5M490 236.5h5M650 236.5h5M682 236.5h5M698 236.5h5M714 236.5h5M730 236.5h5M746 236.5h5M762 236.5h13M98 244.5h101M210 244.5h21M242 244.5h5M258 244.5h5M274 244.5h5M290 244.5h5M306 244.5h5M322 244.5h5M338 244.5h5M354 244.5h5M370 244.5h5M402 244.5h5M434 244.5h5M482 244.5h5M498 244.5h5M514 244.5h5M530 244.5h5M546 244.5h5M562 244.5h5M594 244.5h5M626 244.5h5M658 244.5h5M674 244.5h5M690 244.5h5M706 244.5h5M722 244.5h5M738 244.5h5M754 244.5h21M106 252.5h21M138 252.5h5M154 252.5h5M170 252.5h5M186 252.5h5M202 252.5h5M218 252.5h5M234 252.5h5M250 252.5h5M266 252.5h5M282 252.5h5M314 252.5h5M698 252.5h5M730 252.5h5M746 252.5h5M762 252.5h5M2 260.5h5M34 260.5h5M66 260.5h5M122 260.5h125M258 260.5h21M290 260.5h5M306 260.5h5M322 260.5h5M338 260.5h5M354 260.5h5M370 260.5h5M386 260.5h5M402 260.5h5M418 260.5h5M434 260.5h5M450 260.5h5M482 260.5h5M498 260.5h5M514 260.5h5M530 260.5h5M546 260.5h5M562 260.5h5M578 260.5h5M594 260.5h5M610 260.5h5M626 260.5h5M642 260.5h5M658 260.5h5M674 260.5h5M690 260.5h5M706 260.5h5M722 260.5h5M738 260.5h5M754 260.5h5M770 260.5h5M130 268.5h45M186 268.5h21M218 268.5h5M234 268.5h5M250 268.5h5M266 268.5h5M282 268.5h5M298 268.5h5M314 268.5h5M330 268.5h5M362 268.5h5M394 268.5h5M714 268.5h5M746 268.5h5M762 268.5h5M18 276.5h5M138 276.5h93M242 276.5h21M274 276.5h5M290 276.5h5M306 276.5h5M322 276.5h5M338 276.5h5M354 276.5h5M370 276.5h5M386 276.5h5M402 276.5h5M418 276.5h5M434 276.5h5M466 276.5h5M482 276.5h5M498 276.5h5M514 276.5h5M530 276.5h5M546 276.5h5M562 276.5h5M578 276.5h5M594 276.5h5M626 276.5h5M658 276.5h5M690 276.5h5M722 276.5h5M738 276.5h5M754 276.5h5M770 276.5h5M146 284.5h13M170 284.5h21M202 284.5h5M218 284.5h5M234 284.5h5M250 284.5h5M266 284.5h5M282 284.5h5M298 284.5h5M314 284.5h5M330 284.5h5M346 284.5h5M378 284.5h5M2 292.5h5M34 292.5h5M66 292.5h5M98 292.5h5M162 292.5h117M290 292.5h21M322 292.5h5M338 292.5h5M354 292.5h5M370 292.5h5M386 292.5h5M402 292.5h5M418 292.5h5M434 292.5h5M450 292.5h5M466 292.5h5M482 292.5h5M498 292.5h5M514 292.5h5M530 292.5h5M546 292.5h5M562 292.5h5M578 292.5h5M594 292.5h5M610 292.5h5M626 292.5h5M642 292.5h5M674 292.5h5M706 292.5h5M738 292.5h5M770 292.5h5M170 300.5h37M218 300.5h21M250 300.5h5M266 300.5h5M282 300.5h5M298 300.5h5M314 300.5h5M330 300.5h5M346 300.5h5M362 300.5h5M378 300.5h5M394 300.5h5M426 300.5h5M18 308.5h5M50 308.5h5M178 308.5h85M274 308.5h21M306 308.5h5M322 308.5h5M338 308.5h5M354 308.5h5M370 308.5h5M386 308.5h5M402 308.5h5M418 308.5h5M434 308.5h5M450 308.5h5M466 308.5h5M482 308.5h5M498 308.5h5M530 308.5h5M546 308.5h5M562 308.5h5M594 308.5h5M626 308.5h5M658 308.5h5M690 308.5h5M754 308.5h5M186 316.5h5M202 316.5h21M234 316.5h5M250 316.5h5M266 316.5h5M282 316.5h5M298 316.5h5M314 316.5h5M330 316.5h5M346 316.5h5M362 316.5h5M378 316.5h5M410 316.5h5M2 324.5h5M18 324.5h5M34 324.5h5M66 324.5h5M98 324.5h5M130 324.5h5M202 324.5h109M322 324.5h21M354 324.5h5M370 324.5h5M386 324.5h5M402 324.5h5M418 324.5h5M434 324.5h5M450 324.5h5M466 324.5h5M482 324.5h5M498 324.5h5M514 324.5h5M530 324.5h5M546 324.5h5M562 324.5h5M578 324.5h5M594 324.5h5M610 324.5h5M642 324.5h5M658 324.5h5M674 324.5h5M706 324.5h5M738 324.5h5M770 324.5h5M210 332.5h29M250 332.5h21M282 332.5h5M298 332.5h5M314 332.5h5M330 332.5h5M346 332.5h5M362 332.5h5M378 332.5h5M394 332.5h5M410 332.5h5M426 332.5h5M2 340.5h5M18 340.5h5M34 340.5h5M50 340.5h5M82 340.5h5M218 340.5h109M338 340.5h21M370 340.5h5M386 340.5h5M402 340.5h5M418 340.5h5M434 340.5h5M450 340.5h5M466 340.5h5M482 340.5h5M498 340.5h5M514 340.5h5M530 340.5h5M562 340.5h5M594 340.5h5M626 340.5h5M658 340.5h5M690 340.5h5M722 340.5h5M234 348.5h21M266 348.5h21M298 348.5h5M314 348.5h5M330 348.5h5M346 348.5h5M362 348.5h5M378 348.5h5M394 348.5h5M410 348.5h5M2 356.5h5M18 356.5h5M34 356.5h5M50 356.5h5M66 356.5h5M98 356.5h5M130 356.5h5M162 356.5h5M242 356.5h101M354 356.5h21M386 356.5h5M402 356.5h5M418 356.5h5M434 356.5h5M450 356.5h5M466 356.5h5M482 356.5h5M498 356.5h5M514 356.5h5M530 356.5h5M546 356.5h5M562 356.5h5M578 356.5h5M610 356.5h5M642 356.5h5M674 356.5h5M706 356.5h5M738 356.5h5M770 356.5h5M10 364.5h5M250 364.5h21M282 364.5h21M314 364.5h5M330 364.5h5M346 364.5h5M362 364.5h5M378 364.5h5M394 364.5h5M410 364.5h5M426 364.5h5M2 372.5h5M18 372.5h5M34 372.5h5M50 372.5h5M66 372.5h5M82 372.5h5M114 372.5h5M258 372.5h101M370 372.5h21M402 372.5h5M418 372.5h5M434 372.5h5M450 372.5h5M466 372.5h5M482 372.5h5M498 372.5h5M530 372.5h5M562 372.5h5M594 372.5h5M626 372.5h5M658 372.5h5M690 372.5h5M266 380.5h21M298 380.5h21M330 380.5h5M346 380.5h5M362 380.5h5M378 380.5h5M394 380.5h5M410 380.5h5M2 388.5h5M18 388.5h5M34 388.5h5M50 388.5h5M66 388.5h5M82 388.5h5M98 388.5h5M114 388.5h5M130 388.5h5M146 388.5h5M162 388.5h5M194 388.5h5M282 388.5h125M418 388.5h5M434 388.5h5M450 388.5h5M466 388.5h5M482 388.5h5M498 388.5h5M514 388.5h5M530 388.5h5M546 388.5h5M562 388.5h5M578 388.5h5M594 388.5h5M610 388.5h5M642 388.5h5M674 388.5h5M706 388.5h5M738 388.5h5M770 388.5h5M10 396.5h5M26 396.5h5M42 396.5h5M74 396.5h5M290 396.5h13M314 396.5h21M346 396.5h5M362 396.5h5M378 396.5h5M394 396.5h5M410 396.5h5M2 404.5h5M18 404.5h5M34 404.5h5M50 404.5h5M66 404.5h5M82 404.5h5M98 404.5h5M114 404.5h5M130 404.5h5M146 404.5h5M178 404.5h5M210 404.5h5M298 404.5h93M402 404.5h21M434 404.5h5M450 404.5h5M466 404.5h5M498 404.5h5M530 404.5h5M562 404.5h5M594 404.5h5M626 404.5h5M658 404.5h5M722 404.5h5M10 412.5h5M26 412.5h5M58 412.5h5M306 412.5h13M330 412.5h21M362 412.5h5M378 412.5h5M394 412.5h5M2 420.5h5M18 420.5h5M34 420.5h5M50 420.5h5M66 420.5h5M82 420.5h5M98 420.5h5M114 420.5h5M130 420.5h5M146 420.5h5M162 420.5h5M178 420.5h5M194 420.5h5M226 420.5h5M322 420.5h85M418 420.5h5M434 420.5h5M450 420.5h5M466 420.5h5M482 420.5h5M498 420.5h5M514 420.5h5M546 420.5h5M562 420.5h5M578 420.5h5M610 420.5h5M642 420.5h5M674 420.5h5M706 420.5h5M738 420.5h5M770 420.5h5M10 428.5h5M26 428.5h5M42 428.5h5M58 428.5h5M74 428.5h5M106 428.5h5M330 428.5h37M378 428.5h5M394 428.5h5M2 436.5h5M18 436.5h5M34 436.5h5M50 436.5h5M66 436.5h5M82 436.5h5M98 436.5h5M114 436.5h5M130 436.5h5M146 436.5h5M162 436.5h5M178 436.5h5M210 436.5h5M338 436.5h69M418 436.5h5M434 436.5h5M466 436.5h5M498 436.5h5M530 436.5h5M562 436.5h5M594 436.5h5M626 436.5h5M10 444.5h5M26 444.5h5M42 444.5h5M58 444.5h5M90 444.5h5M362 444.5h21M394 444.5h5M2 452.5h21M34 452.5h5M50 452.5h5M66 452.5h5M82 452.5h5M98 452.5h5M114 452.5h5M130 452.5h5M146 452.5h5M162 452.5h5M178 452.5h5M194 452.5h5M210 452.5h5M226 452.5h5M258 452.5h5M290 452.5h5M322 452.5h5M362 452.5h29M402 452.5h5M418 452.5h5M434 452.5h5M450 452.5h5M466 452.5h5M482 452.5h5M498 452.5h5M514 452.5h5M530 452.5h5M546 452.5h5M578 452.5h5M610 452.5h5M642 452.5h5M674 452.5h5M706 452.5h5M738 452.5h5M770 452.5h5M10 460.5h5M26 460.5h5M42 460.5h5M58 460.5h5M74 460.5h5M90 460.5h5M106 460.5h5M138 460.5h5M370 460.5h21M2 468.5h5M18 468.5h21M50 468.5h5M66 468.5h5M82 468.5h5M98 468.5h5M114 468.5h5M130 468.5h5M146 468.5h5M162 468.5h5M178 468.5h5M194 468.5h5M210 468.5h5M242 468.5h5M274 468.5h5M378 468.5h13M402 468.5h5M434 468.5h5M450 468.5h5M466 468.5h5M498 468.5h5M530 468.5h5M562 468.5h5M594 468.5h5M626 468.5h5M658 468.5h5M10 476.5h5M26 476.5h5M42 476.5h5M58 476.5h5M74 476.5h5M90 476.5h5M122 476.5h5M154 476.5h5M2 484.5h21M34 484.5h21M66 484.5h5M82 484.5h5M98 484.5h5M114 484.5h5M130 484.5h5M146 484.5h5M162 484.5h5M178 484.5h5M194 484.5h5M210 484.5h5M226 484.5h5M242 484.5h5M258 484.5h5M290 484.5h5M322 484.5h5M354 484.5h5M386 484.5h5M402 484.5h5M418 484.5h5M434 484.5h5M450 484.5h5M466 484.5h5M482 484.5h5M498 484.5h5M514 484.5h5M546 484.5h5M578 484.5h5M610 484.5h5M642 484.5h5M674 484.5h5M706 484.5h5M738 484.5h5M10 492.5h5M26 492.5h5M42 492.5h5M58 492.5h5M74 492.5h5M90 492.5h5M106 492.5h5M122 492.5h5M138 492.5h5M170 492.5h5M2 500.5h37M50 500.5h21M82 500.5h5M98 500.5h5M114 500.5h5M130 500.5h5M146 500.5h5M162 500.5h5M178 500.5h5M194 500.5h5M210 500.5h5M226 500.5h5M242 500.5h5M274 500.5h5M306 500.5h5M402 500.5h5M434 500.5h5M466 500.5h5M498 500.5h5M530 500.5h5M562 500.5h5M626 500.5h5M10 508.5h5M26 508.5h5M42 508.5h5M58 508.5h5M74 508.5h5M90 508.5h5M106 508.5h5M122 508.5h5M154 508.5h5M186 508.5h5M2 516.5h85M98 516.5h21M130 516.5h5M146 516.5h5M162 516.5h5M178 516.5h5M194 516.5h5M210 516.5h5M226 516.5h5M242 516.5h5M258 516.5h5M274 516.5h5M290 516.5h5M322 516.5h5M354 516.5h5M370 516.5h5M386 516.5h5M402 516.5h5M418 516.5h5M434 516.5h5M450 516.5h5M466 516.5h5M482 516.5h5M514 516.5h5M530 516.5h5M546 516.5h5M578 516.5h5M610 516.5h5M642 516.5h5M674 516.5h5M706 516.5h5M738 516.5h5M770 516.5h5M2 524.5h13M26 524.5h5M42 524.5h5M58 524.5h5M74 524.5h5M90 524.5h5M106 524.5h5M122 524.5h5M138 524.5h5M154 524.5h5M170 524.5h5M202 524.5h5M2 532.5h101M114 532.5h5M130 532.5h5M146 532.5h5M162 532.5h5M178 532.5h5M194 532.5h5M210 532.5h5M226 532.5h5M242 532.5h5M258 532.5h5M274 532.5h5M306 532.5h5M338 532.5h5M370 532.5h5M386 532.5h5M402 532.5h5M434 532.5h5M466 532.5h5M498 532.5h5M530 532.5h5M562 532.5h5M594 532.5h5M10 540.5h21M42 540.5h5M58 540.5h5M74 540.5h5M90 540.5h5M106 540.5h5M122 540.5h5M138 540.5h5M154 540.5h5M186 540.5h5M218 540.5h5M2 548.5h117M130 548.5h21M162 548.5h5M178 548.5h5M194 548.5h5M210 548.5h5M226 548.5h5M242 548.5h5M258 548.5h5M274 548.5h5M290 548.5h5M306 548.5h5M322 548.5h5M354 548.5h5M370 548.5h5M386 548.5h5M402 548.5h5M418 548.5h5M434 548.5h5M450 548.5h5M482 548.5h5M514 548.5h5M546 548.5h5M578 548.5h5M610 548.5h5M642 548.5h5M674 548.5h5M738 548.5h5M10 556.5h37M58 556.5h5M74 556.5h5M90 556.5h5M106 556.5h5M122 556.5h5M138 556.5h5M154 556.5h5M170 556.5h5M186 556.5h5M202 556.5h5M234 556.5h5M266 556.5h5M26 564.5h109M146 564.5h5M162 564.5h5M178 564.5h5M194 564.5h5M210 564.5h5M226 564.5h5M242 564.5h5M258 564.5h5M274 564.5h5M290 564.5h5M306 564.5h5M338 564.5h5M354 564.5h5M370 564.5h5M402 564.5h5M434 564.5h5M466 564.5h5M498 564.5h5M562 564.5h5M42 572.5h21M74 572.5h5M90 572.5h5M106 572.5h5M122 572.5h5M138 572.5h5M154 572.5h5M170 572.5h5M186 572.5h5M202 572.5h5M218 572.5h5M250 572.5h5M2 580.5h5M42 580.5h141M194 580.5h21M226 580.5h5M242 580.5h5M258 580.5h5M274 580.5h5M290 580.5h5M306 580.5h5M322 580.5h5M338 580.5h5M354 580.5h5M370 580.5h5M386 580.5h5M402 580.5h5M418 580.5h5M450 580.5h5M466 580.5h5M482 580.5h5M514 580.5h5M546 580.5h5M578 580.5h5M610 580.5h5M642 580.5h5M674 580.5h5M706 580.5h5M770 580.5h5"/></g><path class="touch" d="M486.5 220.5h12M492.5 214.5v12"/></svg></div>
+    <div class="caption">
+      <h1>Carnet</h1>
+    </div>
+  </div></div>
+</main>
+<footer class="foot">
+  <div>
+    <svg class="glyphs" viewBox="0 0 81 33" width="81" height="33" aria-hidden="true" focusable="false">
+      <defs>
+        <g id="g-ring"><circle cx="4.500" cy="4.500" r="4"/><circle cx="4.500" cy="4.500" r="1.500"/></g>
+        <g id="g-eye"><circle cx="4.500" cy="4.500" r="4"/><circle class="b" cx="4.500" cy="4.500" r="1.500"/></g>
+        <g id="g-sq" class="c"><path d="M.5 .5H8.500V8.500H.5z"/><path class="b" d="M3 3H6V6H3z"/></g>
+        <path id="g-x" stroke-width="1.400" d="M1 1L8 8M8 1L1 8"/>
+        <path id="g-quad" class="b c" d="M0 0H3V3H0zM6 0H9V3H6zM3 3H6V6H3zM0 6H3V9H0zM6 6H9V9H6z"/>
+        <path id="g-plus" class="c" d="M2 4.500H7M4.500 2V7"/>
+        <path id="g-tick" d="M2.500 2.500L6.500 6.500"/>
+        <path id="g-dot" class="b c" d="M4 4H5V5H4z"/>
+      </defs>
+      <use href="#g-ring"/><use href="#g-eye" x="12"/><use href="#g-x" x="24"/><use href="#g-sq" x="36"/><use href="#g-ring" x="48"/><use href="#g-tick" x="60" opacity=".7"/><use href="#g-dot" x="72" opacity=".6"/>
+      <use href="#g-x" y="12"/><use href="#g-ring" x="12" y="12"/><use href="#g-quad" x="24" y="12"/><use href="#g-x" x="36" y="12"/><use href="#g-plus" x="48" y="12" opacity=".8"/><use href="#g-dot" x="60" y="12" opacity=".8"/><use href="#g-dot" x="72" y="12" opacity=".4"/>
+      <use href="#g-sq" y="24"/><circle cx="16.500" cy="28.500" r="4"/><circle cx="16.500" cy="28.500" r="1.500" fill="#FFF12B" stroke="none"/><use href="#g-x" x="24" y="24"/><use href="#g-tick" x="36" y="24" opacity=".7"/><use href="#g-dot" x="48" y="24" opacity=".8"/><use href="#g-dot" x="60" y="24" opacity=".5"/><use href="#g-dot" x="72" y="24" opacity=".25"/>
+    </svg>
+    <p>© 2026 <a href="index.html">INT13 LABS</a></p>
+    <p>Made with <a href="https://github.com/stephc-int13/carnet">Carnet</a>&nbsp;&#10010;&nbsp;<a href="https://crayfish.dev">Crayfish</a></p>
+  </div>
+</footer>
+<div class="grain" aria-hidden="true"></div>
+</body>
+</html>
