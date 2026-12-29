@@ -58,7 +58,7 @@ a{color:inherit}
 /* ---------- Rail ----------
    Bright labels, quiet names. Tone, weight, tracking and space separate them; no extra colour. */
 .rail{--left:max(var(--pad),calc(50% - var(--max) / 2 + var(--pad)))}
-.menu{position:fixed;top:var(--top);left:var(--left);z-index:10;--groups:28px;width:115px;font:400 13px/20px "Archivo Narrow","Arial Narrow",Arial,sans-serif;letter-spacing:.01em}
+.menu{position:fixed;top:var(--top);left:var(--left);z-index:10;--groups:22px;width:115px;font:400 13px/20px "Archivo Narrow","Arial Narrow",Arial,sans-serif;letter-spacing:.01em}
 .menu ul+*{margin-top:var(--groups)}
 .menu p{width:fit-content;margin-left:6px;margin-bottom:2px;padding:0 3px 0 5px;font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--bone)}
 /* Keep the label and its list still as the current project changes. */
@@ -122,7 +122,7 @@ main{overflow-x:clip}
 @media (max-width:820px){
   :root{--pad:20px;--text:120px;--gap:96px;--top:24px}
   .veil{left:0;top:0;z-index:9;width:210px;height:760px}
-  .menu{--groups:20px;--name:var(--soft);left:9px;width:90px;line-height:24px}
+  .menu{--groups:16px;--name:var(--soft);left:9px;width:90px;line-height:24px}
   .type,.instruments{z-index:9}
   .foot{z-index:auto}
   .foot p{position:relative;z-index:9}
@@ -139,7 +139,7 @@ main{overflow-x:clip}
 /* Short windows: tighter rows. Very short ones: the menu scrolls, so no row is out of reach. */
 @media (max-width:820px) and (max-height:639px),(max-height:520px){
   :root{--top:24px}
-  .menu{--groups:12px;line-height:20px}
+  .menu{--groups:10px;line-height:20px}
 }
 @media (max-height:425px){.menu{top:0;bottom:0;padding:24px 0;overflow-y:auto;scrollbar-width:none}}
 /* Home: the rail waits outside the left edge, glides in once a third of the hero has scrolled by, and on the way
@@ -259,17 +259,17 @@ body{isolation:isolate}
 @media (max-width:600px) and (max-height:703px){:root{--fig:485px}}
 
 /* ---------- Home: one page ----------
-   Philosophy and the studio statement follow the rock. Category labels live in the rail. */
+   The principles and the studio statement follow the rock. Category labels live in the rail. */
 /* Centre each desktop block at its existing measure. The old column spanned
    half the container plus 58px. Keep the copy and plates left-aligned inside it. */
 @media (min-width:821px){
   .p-home{--column:min(50% + 58px,778px);--copy:540px}
   .p-home .sect .type{width:var(--column);margin-inline:auto}
-  #content,.intro{max-width:var(--copy)}
+  .intro{max-width:var(--copy)}
   .group .type{max-width:var(--fig)}
   /* Keep the left drawings in the margin and the opening drawings with the copy. */
   .p-home .l{--edge:calc((100% - var(--column)) / 2 - 32px);left:calc(var(--edge) + (var(--x) - 590) * var(--k) * 1px)}
-  .p-home .imprint>.l:first-child{--edge:calc((100% - min(var(--column),var(--copy))) / 2 - 32px);--k:1}
+  .p-home .imprint>.l:first-child{--edge:calc((100% - min(var(--column),var(--copy))) / 2 - 32px);--k:.85}
   .p-home .w.l{left:clamp(190px,calc(var(--edge) + (var(--x) - 590) * var(--k) * 1px),var(--edge) - 170px)}
   .p-home .bay .c{left:calc((100% - min(var(--column),var(--copy))) / 2 + (var(--x) - 622) * 1px)}
 }
@@ -283,38 +283,37 @@ body{isolation:isolate}
 .faq{scroll-margin-top:calc(var(--top) - 13px)}
 /* The tip is 48 plate units above the bottom of the stage. Frame the opening
    passage with two hairlines, each the width of the reading column. */
-.p-home{--rule-gap:40px}
-#philosophy{margin-top:calc(104px - var(--u) * 48)}
-#philosophy,#philosophy #content{scroll-margin-top:max(12px,calc(var(--top) - var(--rule-gap) - 1px))}
-#philosophy .type{border-top:1px solid var(--hair)}
-#philosophy .label{padding-top:var(--rule-gap)}
-.intro{margin-top:64px;padding-bottom:var(--rule-gap);border-bottom:1px solid var(--hair)}
-.tenets{margin-top:20px}
+.p-home{--hair:#555550;--section-gap:136px}
+#philosophy{position:relative;margin-top:calc(88px - var(--u) * 48);margin-bottom:var(--section-gap);scroll-margin-top:var(--top)}
+.intro{scroll-margin-top:var(--top);padding-block:32px;border-block:1px solid var(--hair)}
+.intro .statement{margin-top:32px}
 .tenets li{font-size:18px;line-height:24px;letter-spacing:.005em;text-wrap:pretty}
-.tenets li+li{margin-top:12px}
+.tenets li+li{margin-top:6px}
 /* The last section ends with its content, including when it has just the contact row. */
-.p-home .foot{margin-top:56px}
+.p-home .foot{margin-top:32px}
 .faq .chapter{--half:calc(min(100%,var(--fig)) / 2)}
 .qa{margin-top:16px}
 .statement a,.qa a{text-decoration:underline 1px var(--mint);text-underline-offset:.2em}
 .qa div{display:grid;grid-template-columns:var(--half) minmax(0,1fr);padding:14px 0 0;border-top:1px solid var(--hair);font-size:18px;line-height:27px;letter-spacing:.005em}
 .qa dt{padding-right:32px;font-weight:500;text-wrap:balance}
 .qa dd{max-width:25em;text-wrap:pretty}
-/* Bays: the spaces between plates, where the imprint hangs from the column's right edge. They take part in
-   the page's flow, so a drawing cannot meet a plate or a word at any window size. */
-.bay{position:relative;display:flex;align-items:center;justify-content:flex-end;padding:20px calc(var(--pad) + max(0px,(100% - var(--max)) / 2)) 20px 0;pointer-events:none;-webkit-user-select:none;user-select:none}
-.after{height:480px}
-.cut{--z:1.08;--bleed:1;position:relative;z-index:-1;flex:none;margin-right:calc(var(--past) * var(--z) * var(--bleed) * -1px)}
+/* Keep the opening drawings behind the copy. Between projects, let the
+   drawings occupy the right margin without setting the distance to the next plate. */
+.bay{position:relative;height:var(--section-gap);pointer-events:none;-webkit-user-select:none;user-select:none}
+.after{position:absolute;inset:0;height:auto}
+.cut{--z:1.08;--bleed:1;position:absolute;top:50%;transform:translateY(-50%);z-index:-1;
+  left:max(calc(50% + var(--column) / 2 + 16px),
+           calc(100% - var(--pad) - max(0px,(100% - var(--max)) / 2) - (var(--w) - var(--past) * var(--bleed)) * var(--z) * 1px))}
 .cut svg{width:calc(var(--w) * var(--z) * 1px);height:calc(var(--h) * var(--z) * 1px);opacity:var(--macro)}
 .cut .s,.cut .w{opacity:var(--micro)}
 .cut .w{margin-top:12px}
 .bay .f{--k:1;z-index:-1}
 /* Home: the layer fades out above the footer, not behind it */
 .p-home .imprint{bottom:113px}
-/* Home, wide windows: a second strip 64px right of the column. Narrower, there is no margin there to print on. */
+/* On wide windows, leave room for the largest drawing beside a plate. */
 .p-home .r{display:none}
 @media (min-width:1800px){
-  .p-home .r{display:block;left:calc(50% + (744 + var(--x) * var(--k)) * 1px)}
+  .p-home .r{display:block;left:calc(50% + (912 + var(--x) * var(--k)) * 1px)}
   .cut{--bleed:0}
 }
 @media (max-width:1180px){
@@ -325,18 +324,17 @@ body{isolation:isolate}
   .p-home .imprint{display:none}
   .type .label{line-height:24px}
   .type .statement{font-size:16px;line-height:24px;letter-spacing:0;text-wrap:pretty;-webkit-hyphens:manual;hyphens:manual}
-  .p-home{--rule-gap:28px}
-  #philosophy{margin-top:calc(80px - var(--u) * 48)}
-  .intro{margin-top:40px}
-  .tenets{margin-top:16px}
+  .p-home{--section-gap:96px}
+  #philosophy{margin-top:calc(68px - var(--u) * 48)}
+  .intro{padding-block:24px}
+  .intro .statement{margin-top:24px}
   .tenets li{font-size:16px;line-height:22px}
-  .bay{padding-block:16px}
-  /* Let the complete circle set the gap. On wider screens the chart sits to its left. */
-  .after{height:auto;padding-inline:8px}
-  .after .study{position:static;max-width:100%;height:auto;aspect-ratio:531/561}
+  .after .study{width:min(372px,100% - 16px);height:auto;aspect-ratio:531/561}
+  .after .m{top:50%;transform:translateY(-50%)}
   #i-vitruvian g path{stroke:currentColor;stroke-width:26;stroke-linejoin:round}
-  .cut{--z:var(--phone)}
-  .p-home .foot{margin-top:36px}
+  /* With no side margin, fit each drawing between plates. */
+  .cut{--z:calc(80 / var(--h));left:auto;right:var(--pad)}
+  .p-home .foot{margin-top:24px}
   .qa div{display:block;font-size:17px;line-height:26px}
   .qa dd{margin-top:4px}
 }
@@ -505,6 +503,7 @@ pre code{display:block;width:max-content;font-size:inherit}
     --signal:#7A6200;--mint:#00704A;--plate-ink:#2C2A27;--plate-rest:#B4B0A6;
     --macro:.044;--micro:.046;
   }
+  .p-home{--hair:#98958C}
   :focus-visible,.note input:focus-visible+label{outline-color:var(--bone)}
   :is(p,li,dd,td,.side)>code{background:var(--surface)}
   pre{border-color:var(--hair);color:var(--bone)}
@@ -807,24 +806,7 @@ https://commons.wikimedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour_2.svg</desc
     </div></div>
   </section>
 <div class="cue" aria-hidden="true"></div>
-  <section id="philosophy" aria-labelledby="t-philosophy">
-    <div class="sect"><div class="type" id="content" tabindex="-1">
-      <h2 class="label" id="t-philosophy">Philosophy</h2>
-      <ul class="tenets">
-        <li>We despise conventions, but we love standards.</li>
-        <li>Fast <em>is</em> beautiful.</li>
-        <li>Simplicity is expensive.</li>
-        <li>A bad abstraction is worse than none.</li>
-        <li>We bet on what has already lasted.</li>
-        <li>Best practices are someone else's trade-offs.</li>
-        <li>Machines do what machines do well. The rest is ours.</li>
-      </ul>
-    </div></div>
-  </section>
-
-  <div class="sect"><div class="type intro">
-    <p class="statement">We make software, hardware and games. Small British company, <a href="https://stephc.net/">French founder</a>; trained on real-time industrial systems, computer vision and video games.</p>
-  </div></div>
+  <div class="sect" id="philosophy">
 <div class="bay after" aria-hidden="true">
 <p class="f w c" style="--x:622;--y:346">IRQ_HANDLER · VECTOR</p>
 <svg class="f c s" style="--x:622;--y:20;--w:212;--h:316"><use href="#i-isr"/></svg>
@@ -835,6 +817,19 @@ https://commons.wikimedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour_2.svg</desc
 <svg class="f m study" style="--x:8;--y:16;--w:372;--h:393"><use href="#i-vitruvian"/></svg>
 <svg class="f m" style="--x:404;--y:52;--w:392;--h:320"><use href="#i-nichols"/></svg>
 </div>
+    <div class="type intro" id="content" tabindex="-1">
+      <ul class="tenets">
+        <li>We despise conventions, but we love standards.</li>
+        <li>Fast <em>is</em> beautiful.</li>
+        <li>Simplicity is expensive.</li>
+        <li>A bad abstraction is worse than none.</li>
+        <li>We bet on what has already lasted.</li>
+        <li>Best practices are someone else's trade-offs.</li>
+        <li>Machines do what machines do well. The rest is ours.</li>
+      </ul>
+      <p class="statement">We make software, hardware and games. Small British company, <a href="https://stephc.net/">French founder</a>; trained on real-time industrial systems, computer vision and video games.</p>
+    </div>
+  </div>
 
   <section class="group" id="software" aria-labelledby="t-software">
     <h2 class="vh" id="t-software">SOFTWARE</h2>
