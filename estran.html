@@ -33,7 +33,7 @@
 :root{
   color-scheme:light dark;
   --ground-rgb:20 20 19;--ground:rgb(var(--ground-rgb));--signal:#FFF12B;--mint:#5DFFB0;--bone:#F5F5F3;--mute:#888884;--rest:#949490;--hair:#2E2E2C;
-  --plate-ink:#C8C8C6;--plate-rest:#3A3A37;--name:#8A8A85;
+  --plate-ink:#C8C8C6;--plate-rest:#3A3A37;--name:#979792;
   --surface:#1A1A19;--soft:#A4A49F;
   --max:1440px;--pad:40px;
   /* One scale for the 900-unit stage, the stone and its instruments.
@@ -68,6 +68,8 @@ a{color:inherit}
 .rail{--left:max(var(--pad),calc(50% - var(--max) / 2 + var(--pad)))}
 .menu{position:fixed;top:var(--top);left:var(--left);z-index:10;--groups:22px;width:115px;font:400 13px/20px "Archivo Narrow","Arial Narrow",Arial,sans-serif;letter-spacing:.01em}
 .menu ul+*{margin-top:var(--groups)}
+.menu ul+ul{position:relative}
+.menu ul+ul::before{content:"";position:absolute;top:calc(var(--groups) / -2);left:11px;width:5.5em;border-top:1px solid;opacity:.28}
 .menu p{width:fit-content;margin-left:6px;margin-bottom:2px;padding:0 3px 0 5px;font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--bone)}
 /* Keep the label and its list still as the current project changes. */
 .menu p:has(+ ul a[aria-current]){color:var(--ground);background:linear-gradient(var(--bone) 0 0) center/100% 16px no-repeat}
@@ -137,9 +139,9 @@ main{overflow-x:clip}
   -webkit-mask-image:var(--ellipse);mask-image:var(--ellipse)}
 @media (min-width:821px) and (prefers-reduced-transparency:reduce){.veil{display:none}}
 @media (max-width:820px){
-  :root{--pad:20px;--text:120px;--gap:96px;--top:24px}
+  :root{--pad:20px;--text:120px;--gap:96px;--top:24px;--name:#AEAEA9}
   .veil{left:0;--veil-top:0px;z-index:9;width:210px;height:760px}
-  .menu{--groups:16px;--name:var(--soft);left:9px;width:90px;line-height:24px}
+  .menu{--groups:16px;left:9px;width:90px;line-height:24px}
   .type,.instruments{z-index:9}
   .foot{z-index:9}
   /* The same grain as a small bitmap, its 4% already in the pixels. The filter above is recomputed for each
@@ -593,7 +595,7 @@ pre code{display:block;width:max-content;font-size:inherit}
 @media (prefers-color-scheme:light){
   :root{
     --ground-rgb:217 214 207;--bone:#1B1A18;--hair:#BDB9AF;--surface:#E3E0D9;
-    --soft:#5A5751;--name:var(--soft);--mute:var(--soft);--rest:var(--soft);
+    --soft:#5A5751;--name:#5E5B55;--mute:var(--soft);--rest:var(--soft);
     --signal:#7A6200;--mint:#00704A;--plate-ink:#2C2A27;--plate-rest:#B4B0A6;
     --macro:.044;--micro:.046;
   }

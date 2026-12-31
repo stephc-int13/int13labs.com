@@ -33,7 +33,7 @@
 :root{
   color-scheme:light dark;
   --ground-rgb:20 20 19;--ground:rgb(var(--ground-rgb));--signal:#FFF12B;--mint:#5DFFB0;--bone:#F5F5F3;--mute:#888884;--rest:#949490;--hair:#2E2E2C;
-  --plate-ink:#C8C8C6;--plate-rest:#3A3A37;--name:#8A8A85;
+  --plate-ink:#C8C8C6;--plate-rest:#3A3A37;--name:#979792;
   --surface:#1A1A19;--soft:#A4A49F;
   --max:1440px;--pad:40px;
   /* One scale for the 900-unit stage, the stone and its instruments.
@@ -68,6 +68,8 @@ a{color:inherit}
 .rail{--left:max(var(--pad),calc(50% - var(--max) / 2 + var(--pad)))}
 .menu{position:fixed;top:var(--top);left:var(--left);z-index:10;--groups:22px;width:115px;font:400 13px/20px "Archivo Narrow","Arial Narrow",Arial,sans-serif;letter-spacing:.01em}
 .menu ul+*{margin-top:var(--groups)}
+.menu ul+ul{position:relative}
+.menu ul+ul::before{content:"";position:absolute;top:calc(var(--groups) / -2);left:11px;width:5.5em;border-top:1px solid;opacity:.28}
 .menu p{width:fit-content;margin-left:6px;margin-bottom:2px;padding:0 3px 0 5px;font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--bone)}
 /* Keep the label and its list still as the current project changes. */
 .menu p:has(+ ul a[aria-current]){color:var(--ground);background:linear-gradient(var(--bone) 0 0) center/100% 16px no-repeat}
@@ -89,6 +91,7 @@ main{overflow-x:clip}
 .plate{position:absolute;top:0;left:calc(50% - var(--u) * 720 - var(--sh));width:calc(var(--u) * 1440);height:calc(var(--u) * 900)}
 .rock{position:absolute;width:calc(var(--u)*915.840);height:auto;left:calc(var(--u)*262.610);top:calc(var(--u)*-169.040)}
 .signs{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;color:#FFF12B}
+.instruments{filter:drop-shadow(0 1px 2px rgb(0 0 0 / .22))}
 .vern{color:#5DFFB0}
 
 .ln{fill:none;stroke:currentColor;stroke-width:1.15}
@@ -137,9 +140,9 @@ main{overflow-x:clip}
   -webkit-mask-image:var(--ellipse);mask-image:var(--ellipse)}
 @media (min-width:821px) and (prefers-reduced-transparency:reduce){.veil{display:none}}
 @media (max-width:820px){
-  :root{--pad:20px;--text:120px;--gap:96px;--top:24px}
+  :root{--pad:20px;--text:120px;--gap:96px;--top:24px;--name:#AEAEA9}
   .veil{left:0;--veil-top:0px;z-index:9;width:210px;height:760px}
-  .menu{--groups:16px;--name:var(--soft);left:9px;width:90px;line-height:24px}
+  .menu{--groups:16px;left:9px;width:90px;line-height:24px}
   .type,.instruments{z-index:9}
   .foot{z-index:9}
   /* The same grain as a small bitmap, its 4% already in the pixels. The filter above is recomputed for each
@@ -338,11 +341,11 @@ body{isolation:isolate}
 .p-home .work.captioned{--below-print:clamp(52px,var(--screen) - 520px,152px)}
 .p-home .work.captioned .type h3,.p-home .work.captioned .type h3+p{max-width:clamp(115px, (var(--screen) - var(--top) - var(--cap) - var(--below-print)) * .75, 540px)}
 .p-home .work.captioned .type h3+p{
-  container-type:inline-size;display:flex;align-items:baseline;justify-content:space-between;gap:6px;
+  container-type:inline-size;display:flex;align-items:baseline;justify-content:space-between;gap:2.5%;
   margin-top:10px;text-align:left;font-size:14px;line-height:1.4;letter-spacing:0;
   -webkit-hyphens:none;hyphens:none
 }
-.p-home .work.captioned .sentence,.p-home .work.captioned .more{font-size:min(14px,4.8cqi)}
+.p-home .work.captioned .sentence,.p-home .work.captioned .more{font-size:min(14px,4cqi)}
 .p-home .work.captioned .more{white-space:nowrap;padding-block:7px;margin-block:-7px;text-decoration:underline 1px var(--mint);text-underline-offset:.2em}
 .p-home .work.captioned .more svg{display:inline-block;vertical-align:baseline;margin-left:.23em;width:.7em;height:.62em}
 /* The cursor is part of the print. Mask it only during the blink. */
@@ -614,7 +617,7 @@ pre code{display:block;width:max-content;font-size:inherit}
 @media (prefers-color-scheme:light){
   :root{
     --ground-rgb:217 214 207;--bone:#1B1A18;--hair:#BDB9AF;--surface:#E3E0D9;
-    --soft:#5A5751;--name:var(--soft);--mute:var(--soft);--rest:var(--soft);
+    --soft:#5A5751;--name:#5E5B55;--mute:var(--soft);--rest:var(--soft);
     --signal:#7A6200;--mint:#00704A;--plate-ink:#2C2A27;--plate-rest:#B4B0A6;
     --macro:.044;--micro:.046;
   }
@@ -883,35 +886,35 @@ https://commons.wikimedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour_2.svg</desc
         <h3 id="t-crayfish">
           <a class="poster" href="./crayfish.html"><img src="./assets/posters/crayfish.webp" width="1086" height="1448" loading="lazy" decoding="async" alt="Crayfish — It’s toasted, corrected by hand to It’s just C."></a>
         </h3>
-        <p><span class="sentence">The foundation of everything we do here</span><a class="more" aria-label="Take a look at Crayfish" href="./crayfish.html"><span>Take a look</span><svg aria-hidden="true" width="13" height="11" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 6h13M7.5.75 13 6l-5.5 5.25"/></svg></a></p>      </div></div>
+        <p><span class="sentence">Crayfish — The foundation of everything we do here</span><a class="more" aria-label="Take a look at Crayfish" href="./crayfish.html"><span>Take a look</span><svg aria-hidden="true" width="13" height="11" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 6h13M7.5.75 13 6l-5.5 5.25"/></svg></a></p>      </div></div>
     </article>
     <article class="work captioned" id="minigun" aria-labelledby="t-minigun">
       <div class="sect"><div class="type">
         <h3 id="t-minigun">
           <a class="poster" href="./minigun.html"><img src="./assets/posters/minigun.webp" width="1800" height="2400" loading="lazy" decoding="async" alt="Minigun — There’s always one. A starling looks down at its upside-down neighbour."></a>
         </h3>
-        <p><span class="sentence">An opinionated build tool that does more.</span><a class="more" aria-label="Take a look at Minigun" href="./minigun.html"><span>Take a look</span><svg aria-hidden="true" width="13" height="11" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 6h13M7.5.75 13 6l-5.5 5.25"/></svg></a></p>      </div></div>
+        <p><span class="sentence">Minigun — An opinionated build tool</span><a class="more" aria-label="Take a look at Minigun" href="./minigun.html"><span>Take a look</span><svg aria-hidden="true" width="13" height="11" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 6h13M7.5.75 13 6l-5.5 5.25"/></svg></a></p>      </div></div>
     </article>
     <article class="work captioned" id="booterm" aria-labelledby="t-booterm">
       <div class="sect"><div class="type">
         <h3 id="t-booterm">
           <a class="poster" href="./booterm.html"><img src="./assets/posters/booterm.webp" width="1086" height="1448" loading="lazy" decoding="async" alt="Booterm — “Boo.” A black cat leaps as a tiny ghost rises from a coffee cup."></a>
         </h3>
-        <p><span class="sentence">A pretty fast and low-latency terminal</span><a class="more" aria-label="Take a look at Booterm" href="./booterm.html"><span>Take a look</span><svg aria-hidden="true" width="13" height="11" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 6h13M7.5.75 13 6l-5.5 5.25"/></svg></a></p>      </div></div>
+        <p><span class="sentence">Booterm — A pretty fast and low-latency terminal</span><a class="more" aria-label="Take a look at Booterm" href="./booterm.html"><span>Take a look</span><svg aria-hidden="true" width="13" height="11" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 6h13M7.5.75 13 6l-5.5 5.25"/></svg></a></p>      </div></div>
     </article>
     <article class="work captioned" id="carnet" aria-labelledby="t-carnet">
       <div class="sect"><div class="type">
         <h3 id="t-carnet">
           <a class="poster" href="./carnet.html"><img src="./assets/posters/carnet.webp" width="1800" height="2400" loading="lazy" decoding="async" alt="Carnet — a blank Markdown draft, a cursor and a count of zero words."></a>
         </h3>
-        <p><span class="sentence">Write/Edit/Format/Publish.</span><a class="more" aria-label="Take a look at Carnet" href="./carnet.html"><span>Take a look</span><svg aria-hidden="true" width="13" height="11" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 6h13M7.5.75 13 6l-5.5 5.25"/></svg></a></p>      </div></div>
+        <p><span class="sentence">Carnet — Write/Edit/Format/Publish</span><a class="more" aria-label="Take a look at Carnet" href="./carnet.html"><span>Take a look</span><svg aria-hidden="true" width="13" height="11" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 6h13M7.5.75 13 6l-5.5 5.25"/></svg></a></p>      </div></div>
     </article>
     <article class="work captioned" id="bonsai" aria-labelledby="t-bonsai">
       <div class="sect"><div class="type">
         <h3 id="t-bonsai">
           <a class="poster" href="./bonsai.html"><img src="./assets/posters/bonsai.webp" width="1800" height="2400" loading="lazy" decoding="async" alt="Bonsai — a box marked KEEP, a waveform, a handwritten note, a hand pruning a bonsai and tree rings made of filenames."></a>
         </h3>
-        <p><span class="sentence">Some things are worth keeping.</span><a class="more" aria-label="Take a look at Bonsai" href="./bonsai.html"><span>Take a look</span><svg aria-hidden="true" width="13" height="11" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 6h13M7.5.75 13 6l-5.5 5.25"/></svg></a></p>      </div></div>
+        <p><span class="sentence">Bonsai — Some things are worth keeping</span><a class="more" aria-label="Take a look at Bonsai" href="./bonsai.html"><span>Take a look</span><svg aria-hidden="true" width="13" height="11" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 6h13M7.5.75 13 6l-5.5 5.25"/></svg></a></p>      </div></div>
     </article>
   </section>
 
@@ -922,7 +925,7 @@ https://commons.wikimedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour_2.svg</desc
         <h3 id="t-maestro">
           <a class="poster" href="./maestro.html"><img src="./assets/posters/maestro.webp" width="1800" height="2400" loading="lazy" decoding="async" alt="Maestro — amber lights lead up concrete steps to a wooden chair beneath a glowing pendant."></a>
         </h3>
-        <p><span class="sentence">Home automation made invisible.</span><a class="more" aria-label="Take a look at Maestro" href="./maestro.html"><span>Take a look</span><svg aria-hidden="true" width="13" height="11" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 6h13M7.5.75 13 6l-5.5 5.25"/></svg></a></p>      </div></div>
+        <p><span class="sentence">Maestro — Home automation made invisible</span><a class="more" aria-label="Take a look at Maestro" href="./maestro.html"><span>Take a look</span><svg aria-hidden="true" width="13" height="11" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 6h13M7.5.75 13 6l-5.5 5.25"/></svg></a></p>      </div></div>
     </article>
     <article class="work" id="nibble" aria-labelledby="t-nibble">
       <div class="sect"><div class="type">
@@ -947,14 +950,14 @@ https://commons.wikimedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour_2.svg</desc
         <h3 id="t-hothotdog">
           <a class="poster" href="./hothotdog.html"><img src="./assets/posters/hothotdog.webp" width="1800" height="2400" loading="lazy" decoding="async" alt="HOTHOTDOG — seen from inside a dog’s mouth, a man races down a New York street, losing his coffee and toupee."></a>
         </h3>
-        <p><span class="sentence">A whole city to piss off.</span><a class="more" aria-label="Take a look at HOTHOTDOG" href="./hothotdog.html"><span>Take a look</span><svg aria-hidden="true" width="13" height="11" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 6h13M7.5.75 13 6l-5.5 5.25"/></svg></a></p>      </div></div>
+        <p><span class="sentence">HOTHOTDOG — A whole city to piss off</span><a class="more" aria-label="Take a look at HOTHOTDOG" href="./hothotdog.html"><span>Take a look</span><svg aria-hidden="true" width="13" height="11" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 6h13M7.5.75 13 6l-5.5 5.25"/></svg></a></p>      </div></div>
     </article>
     <article class="work captioned" id="estran" aria-labelledby="t-estran">
       <div class="sect"><div class="type">
         <h3 id="t-estran">
           <a class="poster" href="./estran.html"><img src="./assets/posters/estran.webp" width="1800" height="2400" loading="lazy" decoding="async" alt="Estran — low sun over a rocky shore, above a nautical chart."></a>
         </h3>
-        <p><span class="sentence">You're a crab.</span><a class="more" aria-label="Take a look at Estran" href="./estran.html"><span>Take a look</span><svg aria-hidden="true" width="13" height="11" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 6h13M7.5.75 13 6l-5.5 5.25"/></svg></a></p>      </div></div>
+        <p><span class="sentence">Estran — You're a crab</span><a class="more" aria-label="Take a look at Estran" href="./estran.html"><span>Take a look</span><svg aria-hidden="true" width="13" height="11" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M0 6h13M7.5.75 13 6l-5.5 5.25"/></svg></a></p>      </div></div>
     </article>
   </section>
 
