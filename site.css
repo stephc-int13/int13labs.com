@@ -496,6 +496,7 @@ body{isolation:isolate}
 }
 .faq .chapter{--half:calc(min(100%,var(--fig)) / 2)}
 .qa{margin-top:16px}
+.qa div+div{margin-top:16px}
 .qa div{display:grid;grid-template-columns:var(--half) minmax(0,1fr);padding:14px 0 0;border-top:1px solid var(--hair);font-size:18px;line-height:27px;letter-spacing:.005em}
 .qa dt{padding-right:32px;font-weight:500;text-wrap:balance}
 .qa dd{max-width:25em;text-wrap:pretty}

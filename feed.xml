@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>int13 Labs releases</title>
+    <link>https://www.int13labs.com/</link>
+    <description>Release announcements from int13 Labs.</description>
+    <language>en</language>
+    <atom:link href="https://www.int13labs.com/feed.xml" rel="self" type="application/rss+xml"/>
+  </channel>
+</rss>
