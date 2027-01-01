@@ -57,7 +57,8 @@ html{scroll-behavior:smooth;background:var(--ground);-webkit-text-size-adjust:10
 body{position:relative;background:var(--ground);color:var(--bone);font:400 14px/1.45 "Archivo Narrow","Archivo fallback","Arial Narrow",Arial,sans-serif;font-synthesis:none;-webkit-font-smoothing:antialiased}
 ul{list-style:none}
 svg,img{display:block}
-a{color:inherit}
+a{color:inherit;text-decoration:underline 1px;text-underline-offset:.2em}
+a:where(:hover,:active,:focus-visible){text-decoration-color:var(--mint)}
 .sprite{position:absolute;width:0;height:0;overflow:hidden}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :focus-visible{outline:1px solid var(--signal);outline-offset:3px}
@@ -398,7 +399,7 @@ body{isolation:isolate}
 }
 .p-home .work.captioned :is(.sentence,.more){font-size:clamp(12px,var(--print-width) * .052,14px)}
 .p-home .work.captioned .sentence{min-width:0;overflow-wrap:anywhere}
-.p-home .work.captioned .more{max-width:100%;overflow-wrap:anywhere;padding-block:7px;margin-block:-7px;text-decoration:underline 1px var(--mint);text-underline-offset:.2em}
+.p-home .work.captioned .more{max-width:100%;overflow-wrap:anywhere;padding-block:7px;margin-block:-7px}
 .p-home .work.captioned .more svg{display:inline-block;vertical-align:baseline;margin-left:.23em;width:.7em;height:.62em}
 /* Put the link on its own line below 350px. Allow 140px for the rail and gutter.
    At this size vertical insets total 99px on mobile or 117px on desktop. */
@@ -511,7 +512,6 @@ body{isolation:isolate}
 }
 .faq .chapter{--half:calc(min(100%,var(--fig)) / 2)}
 .qa{margin-top:16px}
-.statement a,.qa a,.back{text-decoration:underline 1px var(--mint);text-underline-offset:.2em}
 .qa div{display:grid;grid-template-columns:var(--half) minmax(0,1fr);padding:14px 0 0;border-top:1px solid var(--hair);font-size:18px;line-height:27px;letter-spacing:.005em}
 .qa dt{padding-right:32px;font-weight:500;text-wrap:balance}
 .qa dd{max-width:25em;text-wrap:pretty}
@@ -557,10 +557,6 @@ main:focus{outline:none}
 .spec div{display:grid;grid-template-columns:160px minmax(0,1fr);gap:0 24px;align-items:baseline;padding:8px 0;border-top:1px solid var(--hair)}
 .spec dt{color:var(--mute);font-size:15px;letter-spacing:.01em}
 .line{display:flex;flex-wrap:wrap;gap:0 40px;margin-top:56px;padding:8px 0;border:solid var(--hair);border-width:1px 0;font-size:15px;line-height:24px;letter-spacing:.01em;color:var(--soft);font-variant-numeric:tabular-nums}
-
-/* ---------- Links in text ---------- */
-.prose a,.spec a,.line a,.index a{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:#6E6E69;transition:text-decoration-color .2s}
-.prose a:hover,.spec a:hover,.line a:hover,.index a:hover,.prose a:focus-visible,.index a:focus-visible{text-decoration-color:currentColor}
 .line a{color:var(--bone)}
 
 /* ---------- Prose ---------- */
@@ -635,11 +631,8 @@ pre code{display:block;width:max-content;font-size:inherit}
 .type.index h2{position:absolute;top:12px;left:-96px;font-size:18px;line-height:27px;letter-spacing:.005em;font-variant-numeric:tabular-nums}
 .index li{display:grid;grid-template-columns:minmax(0,1fr) 224px 32px;gap:0 24px;align-items:baseline;padding:11px 0;border-top:1px solid var(--hair);font-size:18px;line-height:27px;letter-spacing:.005em}
 .index li>:first-child{justify-self:start}
-.index li a{text-decoration-color:transparent}
-.index li a:is(:hover,:focus-visible){text-decoration-color:currentColor}
 .index .kind{color:var(--mute);font-size:15px;letter-spacing:.01em}
-.index .pdf{justify-self:end;font-size:13px;font-weight:500;letter-spacing:.01em;color:var(--rest)}
-.index .pdf:hover{color:var(--bone)}
+.index .pdf{justify-self:end;font-size:13px;font-weight:500;letter-spacing:.01em}
 
 /* ---------- 820 and below ----------
    The rail and veil are the locked ones. */
@@ -691,6 +684,7 @@ pre code{display:block;width:max-content;font-size:inherit}
     --macro:.044;--micro:.046;
   }
   .p-home{--hair:#98958C}
+  a:where(:hover,:active,:focus-visible){text-decoration-color:currentColor;text-decoration-thickness:2px}
   .dinkus{color:#53524C}
   /* Same 58/29/13 split in ink. Position the dashes within the 71% left after their width. */
   .intro::before,.intro::after{
