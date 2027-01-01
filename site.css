@@ -357,7 +357,8 @@ body{isolation:isolate}
     background-size:calc(100% * 256 / 1376) auto;mix-blend-mode:soft-light
   }
   /* Confine the grain to the KEEP photograph and the sea above the chart. */
-  #bonsai .poster::after{clip-path:inset(0 41% 45.75% 0)}
+  /* KEEP on the 1800 × 2400 print, including the 28 px corner radius. */
+  #bonsai .poster::after{clip-path:inset(1.25% 40.333333% 44.75% 1.666667% round 1.555556% / 1.166667%)}
   #estran .poster::after{clip-path:inset(0 0 50% 0)}
   @media print,(forced-colors:active),(prefers-reduced-transparency:reduce){
     :is(#booterm,#bonsai,#estran) .poster::after{content:none}
