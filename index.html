@@ -686,7 +686,7 @@ pre code{display:block;width:max-content;font-size:inherit}
 @media (prefers-color-scheme:light){
   :root{
     --ground-rgb:217 214 207;--bone:#1B1A18;--hair:#BDB9AF;--surface:#E3E0D9;
-    --soft:#5A5751;--name:#5E5B55;--mute:var(--soft);--rest:var(--soft);
+    --soft:#5A5751;--name:#56534D;--mute:var(--name);--rest:var(--soft);
     --signal:#7A6200;--mint:#00704A;--plate-ink:#2C2A27;--plate-rest:#B4B0A6;
     --macro:.044;--micro:.046;
   }
@@ -1100,13 +1100,14 @@ https://commons.wikimedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour_2.svg</desc
   }
   // Include the entire page above the reading line so jumps cannot skip a section.
   // Use pixels because some engines resolve percentage margins against the width.
+  const readingInset = height => Math.round(height * .6);
   let spy;
   function watch() {
     // A shorter window can put the focused link below the menu's scrollable edge.
     rail.querySelector(".menu a:focus-visible")?.scrollIntoView({ block: "nearest", behavior: "instant" });
     spy?.disconnect();
     passed.clear();
-    const rootMargin = `${document.documentElement.scrollHeight}px 0px -${Math.round(innerHeight * .6)}px 0px`;
+    const rootMargin = `${document.documentElement.scrollHeight}px 0px -${readingInset(innerHeight)}px 0px`;
     spy = new IntersectionObserver(update, { rootMargin });
     for (const place of links.keys()) spy.observe(place);
   }
@@ -1118,6 +1119,43 @@ https://commons.wikimedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour_2.svg</desc
   window.addEventListener("hashchange", () => update([]));
   watch();
   window.addEventListener("resize", watch);
+
+  // Keep the selected poster in view when a touch screen turns. Ignore changes
+  // to one dimension, such as the browser controls opening or closing.
+  if (!matchMedia("(pointer: coarse)").matches) return;
+  let width = innerWidth, height = innerHeight;
+  window.addEventListener("resize", () => {
+    const w = innerWidth, h = innerHeight;
+    const turn = (w > h) !== (width > height) &&
+      Math.abs(w - height) <= .25 * height && Math.abs(h - width) <= .25 * width &&
+      Math.abs(w - width) > 40 && Math.abs(h - height) > 40;
+    width = w;
+    height = h;
+    if (!turn || (window.visualViewport && Math.abs(visualViewport.scale - 1) > .01)) return;
+    const item = current && document.getElementById(current.hash.slice(1));
+    if (!item?.matches(".work")) return;
+    const focus = document.activeElement;
+    if (focus && focus !== document.body && !focus.closest(".menu") && !item.contains(focus)) return;
+
+    // Near the footer WebKit may still report the previous layout during the
+    // resize event and first frame. Allow the new viewport units to settle.
+    const hash = location.hash;
+    // A new gesture or key press takes priority over this correction.
+    const input = new AbortController();
+    for (const type of ["pointerdown", "wheel", "keydown", "touchstart"])
+      window.addEventListener(type, () => input.abort(), { signal: input.signal, passive: true });
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (input.signal.aborted) return;
+      input.abort();
+      if (innerWidth !== w || innerHeight !== h || location.hash !== hash ||
+          document.activeElement !== focus) return;
+      const box = item.querySelector(".poster").getBoundingClientRect();
+      const visible = Math.min(box.bottom, h) - Math.max(box.top, 0);
+      const belowLine = item.getBoundingClientRect().top > h - readingInset(h);
+      if (visible < box.height - 1 || belowLine)
+        item.scrollIntoView({ block: "start", behavior: "instant" });
+    }));
+  });
 })();
 </script>
 </body>
